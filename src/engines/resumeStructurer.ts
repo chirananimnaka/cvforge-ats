@@ -12,38 +12,39 @@ const uid = (prefix: string, idx: number) => `${prefix}-${idx}-${Math.random().t
 
 type BucketKey = 'header' | SectionId | 'ignore';
 
+// Anchored with $ so normal content lines like "Languages: JavaScript, TypeScript" NEVER hijack sections
 const SECTION_PATTERNS: { key: BucketKey; regex: RegExp }[] = [
   {
     key: 'summary',
-    regex: /^(professional\s+summary|summary|profile|about\s+me|career\s+objective|objective)\b/i,
+    regex: /^(professional\s+summary|summary|profile|about\s+me|career\s+objective|objective)$/i,
   },
   {
     key: 'experience',
-    regex: /^(work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history)\b/i,
+    regex: /^(work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history)$/i,
   },
   {
     key: 'projects',
-    regex: /^(projects|key\s+projects|personal\s+projects|selected\s+projects|academic\s+projects|achievements|awards)\b/i,
+    regex: /^(projects|key\s+projects|personal\s+projects|selected\s+projects|academic\s+projects|achievements|awards)$/i,
   },
   {
     key: 'skills',
-    regex: /^(technical\s+skills|core\s+competencies|skills|technologies|skills\s*&\s*tools|expertise|key\s+skills)\b/i,
+    regex: /^(technical\s+skills|core\s+competencies|skills|technologies|skills\s*&\s*tools|expertise|key\s+skills)$/i,
   },
   {
     key: 'education',
-    regex: /^(education|academic\s+background|qualifications)\b/i,
+    regex: /^(education|academic\s+background|qualifications)$/i,
   },
   {
     key: 'certifications',
-    regex: /^(certifications|licenses\s*&\s*certifications|certificates|awards\s*&\s*certifications|courses)\b/i,
+    regex: /^(certifications|licenses\s*&\s*certifications|certificates|awards\s*&\s*certifications|courses)$/i,
   },
   {
     key: 'header',
-    regex: /^(contact|contact\s+info|contact\s+details|personal\s+details)\b/i,
+    regex: /^(contact|contact\s+info|contact\s+details|personal\s+details)$/i,
   },
   {
     key: 'ignore',
-    regex: /^(languages?|references?|referees?|hobbies|interests)\b/i,
+    regex: /^(languages?|references?|referees?|hobbies|interests)$/i,
   },
 ];
 
@@ -56,7 +57,7 @@ export const DEFAULT_SECTION_ORDER: SectionId[] = [
   'certifications',
 ];
 
-const EMAIL_PROVIDER_DOMAINS = new Set([
+const IGNORED_WEBSITE_DOMAINS = new Set([
   'gmail.com',
   'yahoo.com',
   'outlook.com',
@@ -66,10 +67,18 @@ const EMAIL_PROVIDER_DOMAINS = new Set([
   'protonmail.com',
   'proton.me',
   'mail.com',
+  'asp.net',
+  'vb.net',
+  'socket.io',
+  'next.js',
+  'node.js',
+  'react.dev',
+  'vue.js',
+  'three.js',
 ]);
 
 const DATE_RANGE_REGEX =
-  /\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{4}|\d{4})\s*[-–—to]+\s*((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{4}|\d{4}|Present|Current)\b/i;
+  /\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{4}|\d{1,2}\/\d{4}|\d{4})(?:\s*[-–—]\s*|\s+to\s+)((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{4}|\d{1,2}\/\d{4}|\d{4}|Present|Current)\b/i;
 
 function cleanLine(line: string): string {
   return line.replace(/\s+/g, ' ').trim();
@@ -87,19 +96,24 @@ function isPureDurationOrDateLine(line: string): boolean {
   const withoutDate = line
     .replace(DATE_RANGE_REGEX, '')
     .replace(/\(\s*\d+\s+(?:months?|years?|yrs?|mos?)\s*\)/gi, '')
-    .replace(/[|•–—\-,\s]+/g, '')
+    .replace(/[|•–—\-,\s()]+/g, '')
     .trim();
   return withoutDate.length === 0;
 }
 
 function extractContact(headerLines: string[], fullText: string): ContactInfo {
+  const headerText = headerLines.join('\n');
   const emailMatch = fullText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  const phoneMatch = fullText.match(/(\+?\d{1,3}[\s.-]?)?(\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/);
+  const phoneSource = headerText.match(/(\+?\d{1,3}[\s.-]?)?(\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/)
+    || fullText.match(/(\+?\d{1,3}[\s.-]?)?(\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/);
   const linkedinMatch = fullText.match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
   const githubMatch = fullText.match(/(https?:\/\/)?(www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
 
-  // Strip email addresses before searching for a portfolio website so "gmail.com" is NEVER matched!
-  const textWithoutEmails = fullText.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, ' ');
+  // Prioritize header text and strip email addresses before scanning for portfolio URLs
+  const textWithoutEmails = (headerText || fullText).replace(
+    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+    ' '
+  );
   const websiteCandidates = textWithoutEmails.match(
     /(https?:\/\/)?(www\.)?(?!linkedin\.com|github\.com)[a-zA-Z0-9-]+\.(dev|io|me|com|org|app|net|co)(\/[^\s|,]*)?/gi
   );
@@ -108,15 +122,28 @@ function extractContact(headerLines: string[], fullText: string): ContactInfo {
     for (const cand of websiteCandidates) {
       const normalized = cand.replace(/^https?:\/\//i, '').replace(/^www\./i, '').toLowerCase();
       const domainOnly = normalized.split('/')[0];
-      if (!EMAIL_PROVIDER_DOMAINS.has(domainOnly) && !domainOnly.includes('linkedin') && !domainOnly.includes('github')) {
+      if (
+        !IGNORED_WEBSITE_DOMAINS.has(domainOnly) &&
+        !domainOnly.includes('linkedin') &&
+        !domainOnly.includes('github')
+      ) {
         website = cand.replace(/^https?:\/\//i, '');
         break;
       }
     }
   }
 
-  // Filter out pure contact/noise lines to identify Name and Headline cleanly
-  const nonContactLines = headerLines.filter(
+  // Handle single-line combined header like "Alex Perera | alex@email.com | linkedin.com/in/alex"
+  const expandedHeaderLines: string[] = [];
+  for (const h of headerLines) {
+    if (h.includes('|') && (h.includes('@') || /linkedin\.com|github\.com/i.test(h))) {
+      expandedHeaderLines.push(...h.split('|').map((p) => p.trim()).filter(Boolean));
+    } else {
+      expandedHeaderLines.push(h);
+    }
+  }
+
+  const nonContactLines = expandedHeaderLines.filter(
     (l) =>
       l.length >= 2 &&
       l.length <= 75 &&
@@ -144,11 +171,10 @@ function extractContact(headerLines: string[], fullText: string): ContactInfo {
     headline = nonContactLines[1] && nonContactLines[1].length <= 85 ? nonContactLines[1] : '';
   }
 
-  // Convert shouting ALL-CAPS name to clean Title Case if preferred? Keep original casing or clean spaces
   fullName = fullName.replace(/\s+/g, ' ').trim();
 
   let location = '';
-  for (const line of headerLines) {
+  for (const line of expandedHeaderLines) {
     const locMatch = line.match(
       /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*,\s*(?:[A-Z]{2}|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*))\b/
     );
@@ -162,7 +188,7 @@ function extractContact(headerLines: string[], fullText: string): ContactInfo {
     fullName,
     headline,
     email: emailMatch ? emailMatch[0] : '',
-    phone: phoneMatch ? phoneMatch[0].trim() : '',
+    phone: phoneSource ? phoneSource[0].trim() : '',
     location,
     linkedin: linkedinMatch ? linkedinMatch[0].replace(/^https?:\/\//i, '') : '',
     github: githubMatch ? githubMatch[0].replace(/^https?:\/\//i, '') : '',
@@ -173,7 +199,6 @@ function extractContact(headerLines: string[], fullText: string): ContactInfo {
 function isLikelyRoleHeading(line: string): boolean {
   if (line.length > 75 || line.length < 3) return false;
   if (isBulletLine(line)) return false;
-  // Common job title keywords or ALL-CAPS short role titles (e.g. "MARKETING EXECUTIVE", "WEB DESIGNER")
   return (
     /\b(engineer|developer|designer|executive|manager|analyst|intern|consultant|specialist|architect|lead|coordinator|officer|administrator|assistant|director|scientist|researcher)\b/i.test(
       line
@@ -195,14 +220,12 @@ function parseExperience(lines: string[]): ExperienceItem[] {
     const bullet = isBulletLine(rawLine);
 
     // Case 1: Pure date/duration line like "August 2025 - December 2025 (5 months)"
-    // Attach to the current experience item instead of creating a bogus "(5 months)" role!
     if (dateMatch && isPureDurationOrDateLine(line)) {
       if (current && !current.startDate) {
         current.startDate = dateMatch[1];
         current.endDate = dateMatch[2];
         continue;
       }
-      // Or if it precedes the next role, peek ahead and start the item with the next line as role
       if (i + 1 < lines.length) {
         if (current) items.push(current);
         current = {
@@ -217,6 +240,29 @@ function parseExperience(lines: string[]): ExperienceItem[] {
         i++;
         continue;
       }
+      continue;
+    }
+
+    // Case 1.5: Line 2 is "Company | Jan 2022 - Present" right after a standalone Role on Line 1
+    if (
+      !bullet &&
+      dateMatch &&
+      current &&
+      !current.company &&
+      !current.startDate &&
+      current.bullets.length === 0 &&
+      !isLikelyRoleHeading(line.replace(dateMatch[0], '').trim())
+    ) {
+      const withoutDate = line
+        .replace(dateMatch[0], '')
+        .replace(/\(\s*\d+\s+(?:months?|years?|yrs?|mos?)\s*\)/gi, '')
+        .replace(/[|•–—\-]+$/g, '')
+        .trim();
+      const parts = withoutDate.split(/\s*[|–—]\s*|\s+-\s+/).map((p) => p.trim()).filter(Boolean);
+      current.company = parts[0] || withoutDate;
+      if (parts[1]) current.location = parts.slice(1).join(', ');
+      current.startDate = dateMatch[1];
+      current.endDate = dateMatch[2];
       continue;
     }
 
@@ -284,7 +330,12 @@ function parseExperience(lines: string[]): ExperienceItem[] {
         continue;
       }
 
-      current.bullets.push(text);
+      // Merge wrapped lowercase continuation into previous bullet instead of creating a fragment
+      if (!bullet && current.bullets.length > 0 && /^[a-z]/.test(text)) {
+        current.bullets[current.bullets.length - 1] = `${current.bullets[current.bullets.length - 1]} ${text}`;
+      } else {
+        current.bullets.push(text);
+      }
     } else {
       current = {
         id: uid('exp', items.length),
@@ -299,7 +350,6 @@ function parseExperience(lines: string[]): ExperienceItem[] {
   }
 
   if (current) items.push(current);
-  // Filter out empty/noise items like lone years
   return items.filter((item) => item.role.length > 2 && !/^\d{4}$/.test(item.role));
 }
 
@@ -312,7 +362,14 @@ function parseProjects(lines: string[]): ProjectItem[] {
     if (!line) continue;
 
     const bullet = isBulletLine(rawLine);
-    if (!bullet && (line.includes('|') || (line.length < 80 && (!current || current.bullets.length > 0)))) {
+    const isContinuation = !bullet && current && current.bullets.length > 0 && /^[a-z]/.test(line);
+
+    if (isContinuation && current) {
+      current.bullets[current.bullets.length - 1] = `${current.bullets[current.bullets.length - 1]} ${line}`;
+      continue;
+    }
+
+    if (!bullet && (line.includes('|') || (line.length < 72 && !/[.!?]$/.test(line) && (!current || current.bullets.length > 0)))) {
       if (current) items.push(current);
       const parts = line.split('|').map((p) => p.trim()).filter(Boolean);
       const urlMatch = line.match(/https?:\/\/\S+|github\.com\/\S+/i);
@@ -341,43 +398,54 @@ function parseProjects(lines: string[]): ProjectItem[] {
   return items;
 }
 
+/**
+ * Splits skills without breaking compound technical terms like "CI/CD", "UI/UX", "C/C++", "TCP/IP".
+ */
+function splitSkillItems(raw: string): string[] {
+  return raw
+    .split(/[,|•;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && s.length <= 45);
+}
+
 function parseSkills(lines: string[], extraCertifications: string[]): SkillGroup[] {
   const groups: SkillGroup[] = [];
   const uncategorized: string[] = [];
+  let capturingCert = false;
 
   for (const rawLine of lines) {
     const line = stripBulletPrefix(cleanLine(rawLine));
     if (!line) continue;
 
-    // Route accidentally mixed certification lines (e.g., "Issued by IBM", "Credential ID ...") to certifications
-    if (/issued\s+by\b|credential\s+id\b|certified\s+with\b/i.test(line)) {
+    // Route accidentally mixed certification lines (including standalone "Credential", "Issued by ...", "ID ...")
+    if (
+      /issued\s+by\b|offered\s+by\b|credential\b|certified\s+with\b|^id\s+[A-Z0-9]{5,}$/i.test(line) ||
+      /^introduction:\s+/i.test(line)
+    ) {
       extraCertifications.push(line);
+      capturingCert = true;
       continue;
     }
+
+    if (capturingCert && /^[A-Z0-9\-]{6,}$/.test(line)) {
+      extraCertifications.push(`Credential ID ${line}`);
+      continue;
+    }
+    capturingCert = false;
 
     const colonIdx = line.indexOf(':');
     if (colonIdx > 1 && colonIdx < 32) {
       const category = line.slice(0, colonIdx).trim();
       const rest = line.slice(colonIdx + 1).trim();
-      if (/^introduction$/i.test(category)) {
-        extraCertifications.push(line);
-        continue;
-      }
-      const items = rest
-        .split(/[,|•;/]+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0 && s.length <= 45);
+      if (!rest) continue; // Ignore bare subheading with no items
+      const items = splitSkillItems(rest);
       if (items.length > 0) {
         groups.push({ id: uid('skill', groups.length), category, items });
         continue;
       }
     }
 
-    const parts = line
-      .split(/[,|•;/]+/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && s.length <= 45);
-    uncategorized.push(...parts);
+    uncategorized.push(...splitSkillItems(line));
   }
 
   if (uncategorized.length > 0) {
@@ -391,11 +459,81 @@ function parseSkills(lines: string[], extraCertifications: string[]): SkillGroup
   return groups;
 }
 
+/**
+ * Merges multi-line certifications (e.g., Title + "Issued by IBM" + "Credential ID J93XKQTEA7UK")
+ * into single clean certification entries and discards orphan "Credential" noise lines.
+ */
+export function parseCertifications(rawLines: string[]): string[] {
+  const cleanedLines = rawLines
+    .map((l) => stripBulletPrefix(cleanLine(l)))
+    .filter(Boolean);
+
+  const merged: string[] = [];
+
+  for (let i = 0; i < cleanedLines.length; i++) {
+    const line = cleanedLines[i];
+
+    // Orphan "Credential" with no ID: peek next line to see if it's an ID, otherwise discard
+    if (/^credential\.?$/i.test(line)) {
+      const next = cleanedLines[i + 1];
+      if (next && /^(id\s+)?[A-Z0-9\-]{5,}$/i.test(next)) {
+        const idText = /^id\b/i.test(next) ? `Credential ${next}` : `Credential ID ${next}`;
+        if (merged.length > 0) {
+          merged[merged.length - 1] = `${merged[merged.length - 1]} (${idText})`;
+        }
+        i++;
+      }
+      continue;
+    }
+
+    // Metadata continuation: "Issued by ...", "Offered by ...", "Credential ID ...", "License ...", or standalone year/date
+    if (
+      /^(issued\s+by|offered\s+by|provided\s+by|awarded\s+by)\b/i.test(line) ||
+      /^(credential\s+id|license\s+(?:number|id)|certificate\s+id|id\s+[A-Z0-9]{5,})/i.test(line) ||
+      /^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?(19|20)\d{2}$/i.test(line)
+    ) {
+      if (merged.length > 0) {
+        if (/^(credential\s+id|license|certificate\s+id|id\s+)/i.test(line)) {
+          merged[merged.length - 1] = `${merged[merged.length - 1]} (${line})`;
+        } else {
+          merged[merged.length - 1] = `${merged[merged.length - 1]} — ${line}`;
+        }
+      } else {
+        merged.push(line);
+      }
+      continue;
+    }
+
+    // New certification title
+    merged.push(line);
+  }
+
+  // Case-insensitive deduplication
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const cert of merged) {
+    const key = cert.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(cert);
+    }
+  }
+  return unique;
+}
+
 function parseEducation(lines: string[]): EducationItem[] {
   const items: EducationItem[] = [];
   let current: EducationItem | null = null;
   const yearRegex = /\b(19|20)\d{2}(\s*[-–—]\s*((19|20)\d{2}|Present|Expected))?\b/i;
   const gpaRegex = /\bGPA[:\s]*([0-4]\.\d{1,2}(?:\/[0-4]\.\d{1,2})?)/i;
+
+  const cleanEduText = (t: string) =>
+    t
+      .replace(yearRegex, '')
+      .replace(gpaRegex, '')
+      .replace(/\(\s*\)/g, '')
+      .replace(/[-–—|,\s]+$/g, '')
+      .trim();
 
   for (const rawLine of lines) {
     const line = stripBulletPrefix(cleanLine(rawLine));
@@ -403,9 +541,8 @@ function parseEducation(lines: string[]): EducationItem[] {
 
     const yearMatch = line.match(yearRegex);
     const gpaMatch = line.match(gpaRegex);
-    const strippedOfDate = line.replace(yearRegex, '').replace(/[|–—\-,\s]+/g, '').trim();
+    const strippedOfDate = cleanEduText(line);
 
-    // Pure year range line (e.g. "2026 - 2030"): attach to current or upcoming item, NEVER create a degree named "2026 - 2030"
     if (yearMatch && strippedOfDate.length === 0) {
       if (current && !current.graduationDate) {
         current.graduationDate = yearMatch[0];
@@ -424,20 +561,21 @@ function parseEducation(lines: string[]): EducationItem[] {
     }
 
     const isInstitutionLine = /university|institute|college|school\s+of|academy/i.test(line);
-    const isDegreeLine = /bachelor|master|b\.?sc|m\.?sc|b\.?tech|ph\.?d|dip(?:loma)?|degree|associate|undergraduate|hons/i.test(
-      line
-    );
+    const isDegreeLine =
+      /bachelor|master|b\.?sc|m\.?sc|b\.?tech|ph\.?d|dip(?:loma)?|degree|associate|undergraduate|hons/i.test(
+        line
+      );
 
     if (isInstitutionLine && !isDegreeLine) {
       if (current && !current.institution) {
-        current.institution = line.replace(yearRegex, '').trim();
+        current.institution = cleanEduText(line);
         if (yearMatch && !current.graduationDate) current.graduationDate = yearMatch[0];
       } else {
         if (current && (current.degree || current.institution)) items.push(current);
         current = {
           id: uid('edu', items.length),
           degree: '',
-          institution: line.replace(yearRegex, '').trim(),
+          institution: cleanEduText(line),
           location: '',
           graduationDate: yearMatch ? yearMatch[0] : '',
           gpa: gpaMatch ? gpaMatch[1] : '',
@@ -447,17 +585,21 @@ function parseEducation(lines: string[]): EducationItem[] {
     }
 
     if (isDegreeLine) {
+      const parts = line.split(/\s*[|–—]\s*|\s+-\s+/).map((p) => p.trim()).filter(Boolean);
+      const degPart = cleanEduText(parts[0] || line);
+      const instPart = parts[1] ? cleanEduText(parts[1]) : '';
+
       if (current && !current.degree) {
-        current.degree = line.replace(yearRegex, '').replace(gpaRegex, '').trim();
+        current.degree = degPart;
+        if (instPart && !current.institution) current.institution = instPart;
         if (yearMatch && !current.graduationDate) current.graduationDate = yearMatch[0];
         if (gpaMatch && !current.gpa) current.gpa = gpaMatch[1];
       } else {
         if (current && (current.degree || current.institution)) items.push(current);
-        const parts = line.split(/[|–—]/).map((p) => p.trim()).filter(Boolean);
         current = {
           id: uid('edu', items.length),
-          degree: parts[0]?.replace(yearRegex, '').trim() || line,
-          institution: parts[1]?.replace(yearRegex, '').trim() || '',
+          degree: degPart,
+          institution: instPart,
           location: '',
           graduationDate: yearMatch ? yearMatch[0] : '',
           gpa: gpaMatch ? gpaMatch[1] : '',
@@ -466,20 +608,27 @@ function parseEducation(lines: string[]): EducationItem[] {
       continue;
     }
 
-    // Fallback text line inside education
     if (current) {
       if (yearMatch && !current.graduationDate) current.graduationDate = yearMatch[0];
       if (gpaMatch && !current.gpa) current.gpa = gpaMatch[1];
       if (!current.degree && !isInstitutionLine) {
-        current.degree = line;
+        current.degree = strippedOfDate || line;
       } else if (!current.institution) {
-        current.institution = line;
+        current.institution = strippedOfDate || line;
       }
+    } else {
+      current = {
+        id: uid('edu', items.length),
+        degree: strippedOfDate || line,
+        institution: '',
+        location: '',
+        graduationDate: yearMatch ? yearMatch[0] : '',
+        gpa: gpaMatch ? gpaMatch[1] : '',
+      };
     }
   }
 
   if (current && (current.degree || current.institution)) items.push(current);
-  // Swap if only institution was filled so title is never empty
   return items
     .map((edu) => ({
       ...edu,
@@ -510,10 +659,12 @@ export function structureRawResumeText(rawText: string, photoDataUrl: string | n
     if (!cleaned) continue;
 
     let matchedSection: BucketKey | null = null;
-    if (cleaned.length <= 42) {
+    // Skip bullet lines and lines with colon-separated content like "Languages: JS, TS"
+    if (cleaned.length <= 42 && !isBulletLine(rawLine)) {
       const normalized = cleaned.replace(/[:\-–—_]+$/g, '').trim();
       for (const pattern of SECTION_PATTERNS) {
         if (pattern.regex.test(normalized)) {
+          // If inside skills and line is "Languages:" keep it in skills if followed by items (already excluded by $ anchor)
           matchedSection = pattern.key;
           break;
         }
@@ -547,10 +698,7 @@ export function structureRawResumeText(rawText: string, photoDataUrl: string | n
   const projects = parseProjects(buckets.projects);
   const skills = parseSkills(buckets.skills, extraCertifications);
   const education = parseEducation(buckets.education);
-  const certifications = [
-    ...buckets.certifications.map((l) => stripBulletPrefix(cleanLine(l))).filter(Boolean),
-    ...extraCertifications,
-  ];
+  const certifications = parseCertifications([...buckets.certifications, ...extraCertifications]);
 
   return {
     contact,
@@ -559,7 +707,7 @@ export function structureRawResumeText(rawText: string, photoDataUrl: string | n
     projects,
     skills,
     education,
-    certifications: Array.from(new Set(certifications)),
+    certifications,
     sectionOrder,
     photoDataUrl,
     showPhoto: Boolean(photoDataUrl),

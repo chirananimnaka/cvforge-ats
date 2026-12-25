@@ -13,6 +13,7 @@ import {
   FileCheck2,
   ScanEye,
   Wand2,
+  Check,
 } from 'lucide-react';
 import type { SavedVersion } from '../types/resume';
 
@@ -25,6 +26,7 @@ interface HeroHeaderProps {
   hasResume: boolean;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  justSaved: boolean;
 }
 
 export const HeroHeader: React.FC<HeroHeaderProps> = ({
@@ -36,71 +38,100 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
   hasResume,
   theme,
   onToggleTheme,
+  justSaved,
 }) => {
   const [showVersions, setShowVersions] = React.useState(false);
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  // Close Saved Snapshots dropdown on outside click or Escape key
+  React.useEffect(() => {
+    if (!showVersions) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowVersions(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowVersions(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showVersions]);
 
   return (
     <>
-      {/* ONLY the compact 64px top navbar is sticky — never locks the hero while scrolling */}
+      {/* Compact 64px sticky navbar — never overflows on 390px mobile or wraps on desktop */}
       <nav className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           {/* Brand */}
-          <a href="#top" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 font-extrabold text-sm tracking-tight group-hover:scale-105 transition-transform">
+          <a href="#top" className="flex items-center gap-2 group shrink-0 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 font-extrabold text-xs sm:text-sm tracking-tight group-hover:scale-105 transition-transform shrink-0">
               CV
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 dark:text-white tracking-tight text-base">
+                <span className="font-extrabold text-slate-900 dark:text-white tracking-tight text-sm sm:text-base whitespace-nowrap">
                   CVForge ATS
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 whitespace-nowrap">
                   <Lock className="w-3 h-3" /> 100% Local
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block whitespace-nowrap">
                 Privacy-First ATS Resume Optimizer · Zero API Keys
               </p>
             </div>
           </a>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={onLoadSample}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 transition cursor-pointer whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">Try Sample Messy CV</span>
-              <span className="xs:hidden">Sample CV</span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">Try Sample Messy CV</span>
+              <span className="md:hidden">Sample</span>
             </button>
 
             {hasResume && (
               <button
                 type="button"
                 onClick={onSaveVersion}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer whitespace-nowrap"
                 title="Save snapshot locally in browser IndexedDB"
+                aria-label="Save local snapshot"
               >
-                <Save className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Save Snapshot</span>
+                {justSaved ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                ) : (
+                  <Save className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="hidden sm:inline">{justSaved ? 'Saved!' : 'Save'}</span>
               </button>
             )}
 
-            <div className="relative">
+            <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => setShowVersions((s) => !s)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                aria-expanded={showVersions}
+                aria-haspopup="menu"
+                aria-label={`Saved local CV versions (${savedVersions.length})`}
+                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer whitespace-nowrap"
                 title="Saved local CV versions"
               >
-                <History className="w-3.5 h-3.5" />
+                <History className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Saved ({savedVersions.length})</span>
               </button>
 
               {showVersions && (
-                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 z-50 animate-fade-up">
+                <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3 z-50 animate-fade-up">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                       Local Snapshots (IndexedDB)
@@ -115,7 +146,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
                   </div>
                   {savedVersions.length === 0 ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">
-                      No snapshots saved yet. Click &ldquo;Save Snapshot&rdquo; anytime.
+                      No snapshots saved yet. Click &ldquo;Save&rdquo; anytime.
                     </p>
                   ) : (
                     <ul className="space-y-1.5 max-h-60 overflow-y-auto">
@@ -160,7 +191,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -169,11 +200,12 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
               href="https://github.com/chirananimnaka/cvforge-ats"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition"
+              className="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition whitespace-nowrap shrink-0"
               title="Star CVForge ATS on GitHub"
+              aria-label="Star CVForge ATS on GitHub"
             >
-              <Github className="w-4 h-4" />
-              <span className="hidden md:inline">Star on GitHub</span>
+              <Github className="w-4 h-4 shrink-0" />
+              <span className="hidden lg:inline">Star on GitHub</span>
             </a>
           </div>
         </div>
@@ -181,11 +213,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
 
       {/* Non-sticky Hero Banner on homepage (scrolls naturally!) */}
       {!hasResume && (
-        <section
-          id="top"
-          className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white border-b border-slate-800/80"
-        >
-          {/* Ambient Animated Gradient Orbs */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white border-b border-slate-800/80">
           <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/20 blur-3xl animate-glow-pulse" />
           <div className="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-sky-500/20 blur-3xl animate-glow-pulse" />
 
@@ -229,7 +257,6 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
                 </div>
               </div>
 
-              {/* Right Interactive Feature Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 w-full lg:w-80 shrink-0 animate-fade-up-delay-1">
                 <div className="flex items-start gap-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur-md transition">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
@@ -269,7 +296,6 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
               </div>
             </div>
 
-            {/* 4-Step Visual Workflow Strip */}
             <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-up-delay-2">
               {[
                 { icon: ScanEye, step: 'Step 1', title: 'Upload & ATS X-Ray', desc: 'Extract text + photo from PDF/DOCX' },

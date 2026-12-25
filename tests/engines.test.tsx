@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import JSZip from 'jszip';
-import { structureRawResumeText, resumeToPlainText } from '../src/engines/resumeStructurer';
+import {
+  structureRawResumeText,
+  resumeToPlainText,
+  parseCertifications,
+} from '../src/engines/resumeStructurer';
 import {
   evaluateResumeAts,
   computeLocalTfIdfSimilarity,
@@ -129,6 +133,48 @@ CERTIFIED WITH HANDS-ON INTRODUCTION TO LINUX, Issued by IBM, Credential ID J93X
     expect(expIdx).toBeGreaterThan(-1);
     expect(langIdx).toBeGreaterThan(expIdx);
   });
+
+  it('merges multi-line certifications (Issued by / Credential ID) into single entries and drops orphan Credential lines', () => {
+    const merged = parseCertifications([
+      'CERTIFIED WITH HANDS-ON INTRODUCTION TO LINUX',
+      'Issued by IBM',
+      'Credential ID J93XKQTEA7UK',
+      'INTRODUCTION: PROJECT MANAGEMENT PROFESSIONAL',
+      'Issued by PMP',
+      'Credential',
+    ]);
+
+    expect(merged).toEqual([
+      'CERTIFIED WITH HANDS-ON INTRODUCTION TO LINUX — Issued by IBM (Credential ID J93XKQTEA7UK)',
+      'INTRODUCTION: PROJECT MANAGEMENT PROFESSIONAL — Issued by PMP',
+    ]);
+  });
+
+  it('preserves Languages: skills line, compound CI/CD and UI/UX skills, and 2-line Company+Date roles', () => {
+    const raw = `Alex Dev
+alex@example.com
+
+WORK EXPERIENCE
+Senior Software Engineer
+Acme Corp | Jan 2022 - Present
+- Shipped CI/CD pipelines reducing deploy time by 45%.
+
+TECHNICAL SKILLS
+Languages: JavaScript, TypeScript, Python
+Tools: CI/CD, UI/UX, Docker`;
+
+    const parsed = structureRawResumeText(raw);
+    expect(parsed.experience.length).toBe(1);
+    expect(parsed.experience[0].role).toBe('Senior Software Engineer');
+    expect(parsed.experience[0].company).toBe('Acme Corp');
+    expect(parsed.experience[0].startDate).toBe('Jan 2022');
+
+    const allSkills = parsed.skills.flatMap((g) => g.items);
+    expect(allSkills).toContain('JavaScript');
+    expect(allSkills).toContain('TypeScript');
+    expect(allSkills).toContain('CI/CD');
+    expect(allSkills).toContain('UI/UX');
+  });
 });
 
 describe('DOCX Embedded Photo Extraction', () => {
@@ -187,7 +233,7 @@ describe('ATS Scoring & Keyword Matching Engine', () => {
     expect(isWeakBullet('Responsible for building pages')).toBe(true);
     expect(isWeakBullet('Architected React design system reducing load time by 35%')).toBe(false);
     expect(hasQuantifiedMetric('Improved conversion by 25% across 10k+ users')).toBe(true);
-    expect(hasQuantifiedMetric('Fixed bugs on the website')).toBe(false);
+    expect(hasQuantifiedMetric('Fixed bugs on the website in 2024')).toBe(false);
   });
 
   it('computes non-zero local TF-IDF similarity for overlapping resume and JD text', () => {
@@ -205,6 +251,10 @@ describe('Local STAR/XYZ Bullet Booster', () => {
     const boosted = boostBulletLocally('Responsible for building website pages using React.', ['TypeScript']);
     expect(boosted.startsWith('Architected and delivered')).toBe(true);
     expect(boosted).toMatch(/\d+%/);
+
+    const boosted2 = boostBulletLocally('Duties included testing APIs!');
+    expect(boosted2.startsWith('Delivered')).toBe(true);
+    expect(boosted2).not.toContain('!,');
   });
 });
 

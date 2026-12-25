@@ -28,6 +28,7 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
 }) => {
   const [isExporting, setIsExporting] = React.useState(false);
   const [exportSuccess, setExportSuccess] = React.useState(false);
+  const [exportError, setExportError] = React.useState<string | null>(null);
   const jsonInputRef = React.useRef<HTMLInputElement>(null);
 
   const generatePdfBlob = async (): Promise<Blob> => {
@@ -38,6 +39,7 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
   const handleDownloadPdf = async () => {
     setIsExporting(true);
     setExportSuccess(false);
+    setExportError(null);
     try {
       const blob = await generatePdfBlob();
       const url = URL.createObjectURL(blob);
@@ -51,6 +53,8 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setExportSuccess(true);
       setTimeout(() => setExportSuccess(false), 3500);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Failed to generate PDF.');
     } finally {
       setIsExporting(false);
     }
@@ -58,10 +62,21 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
 
   const handleOpenPdfTab = async () => {
     setIsExporting(true);
+    setExportError(null);
+    // Open tab synchronously to avoid browser popup blockers
+    const previewWin = window.open('', '_blank', 'noopener,noreferrer');
     try {
       const blob = await generatePdfBlob();
       const url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (previewWin) {
+        previewWin.location.href = url;
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      previewWin?.close();
+      setExportError(err instanceof Error ? err.message : 'Failed to open PDF preview.');
     } finally {
       setIsExporting(false);
     }
@@ -81,16 +96,42 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
 
   const handleImportJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    setExportError(null);
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as ResumeData;
-        if (parsed && parsed.contact && Array.isArray(parsed.sectionOrder)) {
-          onImportJson(parsed);
+        const parsed = JSON.parse(String(reader.result)) as Partial<ResumeData>;
+        if (!parsed || !parsed.contact || typeof parsed.contact !== 'object') {
+          throw new Error('Invalid CVForge JSON file.');
         }
+        const normalized: ResumeData = {
+          contact: {
+            fullName: parsed.contact.fullName || '',
+            headline: parsed.contact.headline || '',
+            email: parsed.contact.email || '',
+            phone: parsed.contact.phone || '',
+            location: parsed.contact.location || '',
+            linkedin: parsed.contact.linkedin || '',
+            github: parsed.contact.github || '',
+            website: parsed.contact.website || '',
+          },
+          summary: typeof parsed.summary === 'string' ? parsed.summary : '',
+          experience: Array.isArray(parsed.experience) ? parsed.experience : [],
+          projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+          skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+          education: Array.isArray(parsed.education) ? parsed.education : [],
+          certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [],
+          sectionOrder:
+            Array.isArray(parsed.sectionOrder) && parsed.sectionOrder.length > 0
+              ? parsed.sectionOrder
+              : ['summary', 'experience', 'projects', 'skills', 'education', 'certifications'],
+          photoDataUrl: typeof parsed.photoDataUrl === 'string' ? parsed.photoDataUrl : null,
+          showPhoto: Boolean(parsed.showPhoto && parsed.photoDataUrl),
+        };
+        onImportJson(normalized);
       } catch {
-        // Ignore malformed JSON
+        setExportError('Invalid JSON backup file. Please choose a file exported from CVForge ATS.');
       }
     };
     reader.readAsText(file);
@@ -170,7 +211,15 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
                       {[exp.company, exp.location].filter(Boolean).join(' | ')}
                     </p>
                   )}
-                  <ul className="list-disc pl-4 space-y-0.5 text-[10.5px] text-slate-700 leading-snug marker:text-sky-600">
+                  <ul
+                    className={`list-disc pl-4 space-y-0.5 text-[10.5px] text-slate-700 leading-snug ${
+                      isExecutive
+                        ? 'marker:text-sky-600'
+                        : isModern
+                          ? 'marker:text-indigo-600'
+                          : 'marker:text-black'
+                    }`}
+                  >
                     {exp.bullets
                       .filter((b) => b.trim())
                       .map((b, i) => (
@@ -379,6 +428,11 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
         {exportSuccess && (
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4" /> Real text-selectable PDF downloaded!
+          </span>
+        )}
+        {exportError && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+            {exportError}
           </span>
         )}
       </div>

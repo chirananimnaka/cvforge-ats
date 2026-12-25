@@ -13,7 +13,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -52,6 +52,51 @@ const SECTION_LABELS: Record<SectionId, string> = {
 
 const INPUT_CLASS =
   'rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/70 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition';
+
+const SkillItemsInput: React.FC<{
+  items: string[];
+  onCommit: (nextItems: string[]) => void;
+}> = ({ items, onCommit }) => {
+  const [raw, setRaw] = React.useState(items.join(', '));
+  const lastExternalRef = React.useRef(items.join(', '));
+
+  React.useEffect(() => {
+    const joined = items.join(', ');
+    if (joined !== lastExternalRef.current) {
+      lastExternalRef.current = joined;
+      setRaw(joined);
+    }
+  }, [items]);
+
+  const parse = (val: string) =>
+    val
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  return (
+    <input
+      type="text"
+      value={raw}
+      placeholder="Comma-separated skills (e.g. React, TypeScript, Tailwind CSS)"
+      onChange={(e) => {
+        const nextVal = e.target.value;
+        setRaw(nextVal);
+        const parsed = parse(nextVal);
+        lastExternalRef.current = parsed.join(', ');
+        onCommit(parsed);
+      }}
+      onBlur={() => {
+        const parsed = parse(raw);
+        const normalized = parsed.join(', ');
+        lastExternalRef.current = normalized;
+        setRaw(normalized);
+        onCommit(parsed);
+      }}
+      className={`flex-1 w-full ${INPUT_CLASS}`}
+    />
+  );
+};
 
 const SortableSectionPill: React.FC<{
   id: SectionId;
@@ -253,7 +298,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
           </button>
 
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={resume.sectionOrder} strategy={verticalListSortingStrategy}>
+            <SortableContext items={resume.sectionOrder} strategy={rectSortingStrategy}>
               {resume.sectionOrder.map((secId) => (
                 <SortableSectionPill
                   key={secId}
@@ -588,41 +633,72 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     className={INPUT_CLASS}
                   />
                 </div>
-                {proj.bullets.map((b, bIdx) => (
-                  <div key={bIdx} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={b}
-                      onChange={(e) => {
-                        const next = [...resume.projects];
-                        const bullets = [...proj.bullets];
-                        bullets[bIdx] = e.target.value;
-                        next[pIdx] = { ...proj, bullets };
-                        onChange({ ...resume, projects: next });
-                      }}
-                      className={`flex-1 ${INPUT_CLASS}`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleBoostBullet(
-                          b,
-                          (upgraded) => {
-                            const next = [...resume.projects];
-                            const bullets = [...proj.bullets];
-                            bullets[bIdx] = upgraded;
-                            next[pIdx] = { ...proj, bullets };
-                            onChange({ ...resume, projects: next });
-                          },
-                          `${proj.id}-${bIdx}`
-                        )
-                      }
-                      className="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 cursor-pointer"
-                    >
-                      Boost
-                    </button>
-                  </div>
-                ))}
+                {proj.bullets.map((b, bIdx) => {
+                  const pKey = `${proj.id}-${bIdx}`;
+                  return (
+                    <div key={pKey} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={b}
+                        placeholder="Describe project impact & architecture..."
+                        onChange={(e) => {
+                          const next = [...resume.projects];
+                          const bullets = [...proj.bullets];
+                          bullets[bIdx] = e.target.value;
+                          next[pIdx] = { ...proj, bullets };
+                          onChange({ ...resume, projects: next });
+                        }}
+                        className={`flex-1 ${INPUT_CLASS}`}
+                      />
+                      <button
+                        type="button"
+                        disabled={rewritingKey === pKey}
+                        onClick={() =>
+                          handleBoostBullet(
+                            b,
+                            (upgraded) => {
+                              const next = [...resume.projects];
+                              const bullets = [...proj.bullets];
+                              bullets[bIdx] = upgraded;
+                              next[pIdx] = { ...proj, bullets };
+                              onChange({ ...resume, projects: next });
+                            },
+                            pKey
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 cursor-pointer disabled:opacity-50"
+                      >
+                        {rewritingKey === pKey ? '...' : 'Boost'}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Delete project bullet"
+                        onClick={() => {
+                          const next = [...resume.projects];
+                          next[pIdx] = {
+                            ...proj,
+                            bullets: proj.bullets.filter((_, i) => i !== bIdx),
+                          };
+                          onChange({ ...resume, projects: next });
+                        }}
+                        className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...resume.projects];
+                    next[pIdx] = { ...proj, bullets: [...proj.bullets, ''] };
+                    onChange({ ...resume, projects: next });
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Bullet
+                </button>
               </div>
             ))}
 
@@ -651,7 +727,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                 key={group.id}
                 className="rounded-xl border border-slate-200 dark:border-slate-700/80 p-3.5 bg-slate-50/40 dark:bg-slate-800/40 space-y-2"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <input
                     type="text"
                     value={group.category}
@@ -661,37 +737,31 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[gIdx] = { ...group, category: e.target.value };
                       onChange({ ...resume, skills: next });
                     }}
-                    className={`w-44 ${INPUT_CLASS} font-semibold`}
+                    className={`w-full sm:w-44 ${INPUT_CLASS} font-semibold`}
                   />
-                  <input
-                    type="text"
-                    value={group.items.join(', ')}
-                    placeholder="Comma-separated skills (e.g. React, TypeScript, Tailwind CSS)"
-                    onChange={(e) => {
-                      const next = [...resume.skills];
-                      next[gIdx] = {
-                        ...group,
-                        items: e.target.value
-                          .split(',')
-                          .map((s) => s.trim())
-                          .filter(Boolean),
-                      };
-                      onChange({ ...resume, skills: next });
-                    }}
-                    className={`flex-1 ${INPUT_CLASS}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({
-                        ...resume,
-                        skills: resume.skills.filter((g) => g.id !== group.id),
-                      })
-                    }
-                    className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2 flex-1">
+                    <SkillItemsInput
+                      items={group.items}
+                      onCommit={(items) => {
+                        const next = [...resume.skills];
+                        next[gIdx] = { ...group, items };
+                        onChange({ ...resume, skills: next });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      aria-label="Delete skill group"
+                      onClick={() =>
+                        onChange({
+                          ...resume,
+                          skills: resume.skills.filter((g) => g.id !== group.id),
+                        })
+                      }
+                      className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -739,6 +809,17 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   onChange={(e) => {
                     const next = [...resume.education];
                     next[eIdx] = { ...edu, institution: e.target.value };
+                    onChange({ ...resume, education: next });
+                  }}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  type="text"
+                  value={edu.location}
+                  placeholder="Location (optional)"
+                  onChange={(e) => {
+                    const next = [...resume.education];
+                    next[eIdx] = { ...edu, location: e.target.value };
                     onChange({ ...resume, education: next });
                   }}
                   className={INPUT_CLASS}

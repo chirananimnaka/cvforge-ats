@@ -1,24 +1,105 @@
 import type { AtsScoreReport, FormatAuditCheck, KeywordMatchResult, ResumeData } from '../types/resume';
 import { resumeToPlainText } from './resumeStructurer';
 
-const HARD_SKILL_LEXICON = [
-  'React', 'TypeScript', 'JavaScript', 'Next.js', 'Vue', 'Angular', 'Svelte', 'HTML5', 'HTML', 'CSS3', 'CSS',
-  'Tailwind CSS', 'Sass', 'Node.js', 'Express', 'Python', 'Django', 'FastAPI', 'Flask', 'Java', 'Spring Boot',
-  'C#', '.NET', 'Go', 'Rust', 'PHP', 'Laravel', 'Ruby', 'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis',
-  'GraphQL', 'REST APIs', 'REST API', 'Microservices', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP',
-  'CI/CD', 'Git', 'GitHub Actions', 'Linux', 'Terraform', 'Vite', 'Webpack', 'Jest', 'Vitest', 'Playwright',
-  'Cypress', 'Unit Testing', 'Automated Testing', 'Core Web Vitals', 'Web Accessibility', 'WCAG', 'SEO',
-  'Figma', 'UI/UX', 'Machine Learning', 'Deep Learning', 'TensorFlow', 'PyTorch', 'NLP', 'Data Analysis',
-  'Pandas', 'NumPy', 'Power BI', 'Tableau', 'Excel', 'Firebase', 'Supabase', 'Prisma', 'Redux', 'Zustand',
-  'React Native', 'Flutter', 'Swift', 'Kotlin', 'Android', 'iOS', 'OAuth', 'JWT', 'Cybersecurity', 'Agile',
-  'Scrum', 'Jira', 'Performance Optimization', 'System Design',
+interface SkillEntry {
+  canonical: string;
+  aliases: string[];
+}
+
+const HARD_SKILL_LEXICON: SkillEntry[] = [
+  { canonical: 'React', aliases: ['React', 'React.js', 'ReactJS'] },
+  { canonical: 'TypeScript', aliases: ['TypeScript'] },
+  { canonical: 'JavaScript', aliases: ['JavaScript', 'ES6+'] },
+  { canonical: 'Next.js', aliases: ['Next.js', 'NextJS'] },
+  { canonical: 'Vue', aliases: ['Vue', 'Vue.js'] },
+  { canonical: 'Angular', aliases: ['Angular'] },
+  { canonical: 'Svelte', aliases: ['Svelte'] },
+  { canonical: 'HTML5', aliases: ['HTML5', 'HTML'] },
+  { canonical: 'CSS3', aliases: ['CSS3', 'CSS'] },
+  { canonical: 'Tailwind CSS', aliases: ['Tailwind CSS', 'Tailwind'] },
+  { canonical: 'Sass', aliases: ['Sass', 'SCSS'] },
+  { canonical: 'Node.js', aliases: ['Node.js', 'NodeJS'] },
+  { canonical: 'Express', aliases: ['Express', 'Express.js'] },
+  { canonical: 'Python', aliases: ['Python'] },
+  { canonical: 'Django', aliases: ['Django'] },
+  { canonical: 'FastAPI', aliases: ['FastAPI'] },
+  { canonical: 'Flask', aliases: ['Flask'] },
+  { canonical: 'Java', aliases: ['Java'] },
+  { canonical: 'Spring Boot', aliases: ['Spring Boot'] },
+  { canonical: 'C#', aliases: ['C#'] },
+  { canonical: '.NET', aliases: ['.NET', 'ASP.NET'] },
+  { canonical: 'Go', aliases: ['Golang', 'Go'] },
+  { canonical: 'Rust', aliases: ['Rust'] },
+  { canonical: 'PHP', aliases: ['PHP'] },
+  { canonical: 'Laravel', aliases: ['Laravel'] },
+  { canonical: 'SQL', aliases: ['SQL'] },
+  { canonical: 'PostgreSQL', aliases: ['PostgreSQL', 'Postgres'] },
+  { canonical: 'MySQL', aliases: ['MySQL'] },
+  { canonical: 'MongoDB', aliases: ['MongoDB'] },
+  { canonical: 'Redis', aliases: ['Redis'] },
+  { canonical: 'GraphQL', aliases: ['GraphQL'] },
+  { canonical: 'REST APIs', aliases: ['REST APIs', 'REST API', 'RESTful APIs'] },
+  { canonical: 'Microservices', aliases: ['Microservices'] },
+  { canonical: 'Docker', aliases: ['Docker'] },
+  { canonical: 'Kubernetes', aliases: ['Kubernetes', 'K8s'] },
+  { canonical: 'AWS', aliases: ['AWS', 'Amazon Web Services'] },
+  { canonical: 'Azure', aliases: ['Azure'] },
+  { canonical: 'GCP', aliases: ['GCP', 'Google Cloud'] },
+  { canonical: 'CI/CD', aliases: ['CI/CD', 'CICD'] },
+  { canonical: 'Git', aliases: ['Git'] },
+  { canonical: 'GitHub Actions', aliases: ['GitHub Actions'] },
+  { canonical: 'Linux', aliases: ['Linux'] },
+  { canonical: 'Terraform', aliases: ['Terraform'] },
+  { canonical: 'Vite', aliases: ['Vite'] },
+  { canonical: 'Webpack', aliases: ['Webpack'] },
+  { canonical: 'Jest', aliases: ['Jest'] },
+  { canonical: 'Vitest', aliases: ['Vitest'] },
+  { canonical: 'Playwright', aliases: ['Playwright'] },
+  { canonical: 'Cypress', aliases: ['Cypress'] },
+  { canonical: 'Automated Testing', aliases: ['Automated Testing', 'Unit Testing'] },
+  { canonical: 'Core Web Vitals', aliases: ['Core Web Vitals'] },
+  { canonical: 'Web Accessibility', aliases: ['Web Accessibility', 'WCAG', 'a11y'] },
+  { canonical: 'SEO', aliases: ['SEO'] },
+  { canonical: 'Figma', aliases: ['Figma'] },
+  { canonical: 'UI/UX', aliases: ['UI/UX', 'UX Design', 'UI Design'] },
+  { canonical: 'Machine Learning', aliases: ['Machine Learning'] },
+  { canonical: 'Deep Learning', aliases: ['Deep Learning'] },
+  { canonical: 'TensorFlow', aliases: ['TensorFlow'] },
+  { canonical: 'PyTorch', aliases: ['PyTorch'] },
+  { canonical: 'NLP', aliases: ['NLP', 'Natural Language Processing'] },
+  { canonical: 'Data Analysis', aliases: ['Data Analysis', 'Data Analytics'] },
+  { canonical: 'Power BI', aliases: ['Power BI'] },
+  { canonical: 'Tableau', aliases: ['Tableau'] },
+  { canonical: 'Excel', aliases: ['Excel'] },
+  { canonical: 'Firebase', aliases: ['Firebase'] },
+  { canonical: 'Supabase', aliases: ['Supabase'] },
+  { canonical: 'Prisma', aliases: ['Prisma'] },
+  { canonical: 'Redux', aliases: ['Redux'] },
+  { canonical: 'React Native', aliases: ['React Native'] },
+  { canonical: 'Flutter', aliases: ['Flutter'] },
+  { canonical: 'OAuth', aliases: ['OAuth', 'JWT'] },
+  { canonical: 'Agile', aliases: ['Agile', 'Scrum'] },
+  { canonical: 'Jira', aliases: ['Jira'] },
+  { canonical: 'Performance Optimization', aliases: ['Performance Optimization'] },
+  { canonical: 'System Design', aliases: ['System Design'] },
 ];
 
-const SOFT_SKILL_LEXICON = [
-  'Leadership', 'Communication', 'Collaboration', 'Problem-Solving', 'Problem Solving', 'Mentorship',
-  'Mentor', 'Teamwork', 'Adaptability', 'Critical Thinking', 'Time Management', 'Project Management',
-  'Stakeholder Management', 'Code Reviews', 'Cross-Functional', 'Ownership', 'Attention to Detail',
-  'Analytical', 'Decision Making', 'Presentation', 'Initiative', 'Strategic Thinking',
+const SOFT_SKILL_LEXICON: SkillEntry[] = [
+  { canonical: 'Leadership', aliases: ['Leadership'] },
+  { canonical: 'Communication', aliases: ['Communication'] },
+  { canonical: 'Collaboration', aliases: ['Collaboration', 'Teamwork'] },
+  { canonical: 'Problem-Solving', aliases: ['Problem-Solving', 'Problem Solving'] },
+  { canonical: 'Mentorship', aliases: ['Mentorship', 'Mentor'] },
+  { canonical: 'Adaptability', aliases: ['Adaptability'] },
+  { canonical: 'Critical Thinking', aliases: ['Critical Thinking'] },
+  { canonical: 'Time Management', aliases: ['Time Management'] },
+  { canonical: 'Project Management', aliases: ['Project Management'] },
+  { canonical: 'Stakeholder Management', aliases: ['Stakeholder Management'] },
+  { canonical: 'Code Reviews', aliases: ['Code Reviews', 'Code Review'] },
+  { canonical: 'Cross-Functional', aliases: ['Cross-Functional'] },
+  { canonical: 'Ownership', aliases: ['Ownership'] },
+  { canonical: 'Attention to Detail', aliases: ['Attention to Detail'] },
+  { canonical: 'Presentation', aliases: ['Presentation', 'Presentation Skills'] },
 ];
 
 const WEAK_BULLET_STARTERS = [
@@ -33,8 +114,6 @@ const WEAK_BULLET_STARTERS = [
   /^involved\s+in\b/i,
 ];
 
-const METRIC_REGEX = /(\d+%|\$\d+|\d+\+|\d+x\b|\b\d{2,}\b|\b\d+\.\d+\b)/i;
-
 const STOP_WORDS = new Set([
   'the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'was', 'were', 'will', 'have', 'has', 'had',
   'you', 'your', 'our', 'their', 'about', 'into', 'using', 'used', 'work', 'team', 'role', 'strong', 'good',
@@ -48,10 +127,15 @@ function escapeRegex(str: string): string {
 
 function containsTerm(text: string, term: string): boolean {
   const escaped = escapeRegex(term);
-  // Handle terms with symbols like C#, .NET, CI/CD, Node.js
   const hasEdgeSymbol = /[^a-zA-Z0-9]/.test(term[0]) || /[^a-zA-Z0-9]/.test(term[term.length - 1]);
-  const pattern = hasEdgeSymbol ? new RegExp(`(^|\\s|[,;/()])${escaped}($|\\s|[,;/().])`, 'i') : new RegExp(`\\b${escaped}\\b`, 'i');
+  const pattern = hasEdgeSymbol
+    ? new RegExp(`(^|[\\s,;/():\\-])${escaped}($|[\\s,;/().:\\-])`, 'i')
+    : new RegExp(`\\b${escaped}\\b`, 'i');
   return pattern.test(text);
+}
+
+function containsSkillEntry(text: string, entry: SkillEntry): boolean {
+  return entry.aliases.some((alias) => containsTerm(text, alias));
 }
 
 function tokenize(text: string): string[] {
@@ -62,12 +146,8 @@ function tokenize(text: string): string[] {
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
 }
 
-/**
- * Instant, 100% local TF-IDF / Cosine Similarity (0 - 100).
- * Used immediately while the Transformers.js Web Worker loads or as an offline fallback.
- */
 export function computeLocalTfIdfSimilarity(cvText: string, jdText: string): number {
-  if (!jdText.trim() || !cvText.trim()) return 0;
+  if (!jdText.trim() || cvText.trim().length < 20) return 0;
 
   const cvTokens = tokenize(cvText);
   const jdTokens = tokenize(jdText);
@@ -94,7 +174,6 @@ export function computeLocalTfIdfSimilarity(cvText: string, jdText: string): num
 
   if (magCv === 0 || magJd === 0) return 0;
   const cosine = dot / (Math.sqrt(magCv) * Math.sqrt(magJd));
-  // Calibrate raw bag-of-words cosine (typical strong match ~0.45-0.75) to 0-100 scale
   return Math.min(100, Math.round(Math.pow(cosine, 0.72) * 115));
 }
 
@@ -105,32 +184,28 @@ export function extractKeywordsMatch(cvText: string, jdText: string): KeywordMat
       missingHardSkills: [],
       matchedSoftSkills: [],
       missingSoftSkills: [],
-      keywordCoveragePercent: 100,
+      keywordCoveragePercent: cvText.trim().length < 20 ? 0 : 100,
     };
   }
 
-  const jdHard: string[] = [];
-  for (const skill of HARD_SKILL_LEXICON) {
-    if (containsTerm(jdText, skill) && !jdHard.some((s) => s.toLowerCase() === skill.toLowerCase())) {
-      jdHard.push(skill);
-    }
-  }
+  const jdHard = HARD_SKILL_LEXICON.filter((entry) => containsSkillEntry(jdText, entry));
+  const jdSoft = SOFT_SKILL_LEXICON.filter((entry) => containsSkillEntry(jdText, entry));
 
-  const jdSoft: string[] = [];
-  for (const skill of SOFT_SKILL_LEXICON) {
-    if (containsTerm(jdText, skill) && !jdSoft.some((s) => s.toLowerCase() === skill.toLowerCase())) {
-      jdSoft.push(skill);
-    }
-  }
-
-  const matchedHardSkills = jdHard.filter((s) => containsTerm(cvText, s));
-  const missingHardSkills = jdHard.filter((s) => !containsTerm(cvText, s));
-  const matchedSoftSkills = jdSoft.filter((s) => containsTerm(cvText, s));
-  const missingSoftSkills = jdSoft.filter((s) => !containsTerm(cvText, s));
+  const matchedHardSkills = jdHard.filter((e) => containsSkillEntry(cvText, e)).map((e) => e.canonical);
+  const missingHardSkills = jdHard.filter((e) => !containsSkillEntry(cvText, e)).map((e) => e.canonical);
+  const matchedSoftSkills = jdSoft.filter((e) => containsSkillEntry(cvText, e)).map((e) => e.canonical);
+  const missingSoftSkills = jdSoft.filter((e) => !containsSkillEntry(cvText, e)).map((e) => e.canonical);
 
   const totalSkills = jdHard.length + jdSoft.length;
   const matchedTotal = matchedHardSkills.length + matchedSoftSkills.length;
-  const keywordCoveragePercent = totalSkills > 0 ? Math.round((matchedTotal / totalSkills) * 100) : 85;
+
+  let keywordCoveragePercent: number;
+  if (totalSkills > 0) {
+    keywordCoveragePercent = Math.round((matchedTotal / totalSkills) * 100);
+  } else {
+    // Non-tech JD fallback: use token overlap instead of hardcoded 85%
+    keywordCoveragePercent = computeLocalTfIdfSimilarity(cvText, jdText);
+  }
 
   return {
     matchedHardSkills,
@@ -147,8 +222,12 @@ export function isWeakBullet(bullet: string): boolean {
   return WEAK_BULLET_STARTERS.some((re) => re.test(trimmed));
 }
 
+/**
+ * Checks for genuine quantified metrics (%, $, multipliers, counts), excluding 4-digit years (e.g. 2024).
+ */
 export function hasQuantifiedMetric(bullet: string): boolean {
-  return METRIC_REGEX.test(bullet);
+  const withoutYears = bullet.replace(/\b(19|20)\d{2}\b/g, ' ');
+  return /(\d+(?:\.\d+)?%|\$\d+[\d,.]*[kKmMbB]?|\b\d+\+|\b\d+(?:\.\d+)?x\b|\b\d{2,}\b)/.test(withoutYears);
 }
 
 export interface ScoreOptions {
@@ -164,6 +243,8 @@ export function evaluateResumeAts(
   options: ScoreOptions = {}
 ): AtsScoreReport {
   const plainText = resumeToPlainText(resume);
+  const isEmptyResume = plainText.trim().length < 20;
+
   const allBullets = [
     ...resume.experience.flatMap((e) => e.bullets),
     ...resume.projects.flatMap((p) => p.bullets),
@@ -180,11 +261,13 @@ export function evaluateResumeAts(
   checks.push({
     id: 'layout',
     label: 'Single-Column ATS Layout',
-    severity: layoutRisk ? 'error' : 'pass',
-    detail: layoutRisk
-      ? 'Multi-column layout or complex tables detected — ATS parsers often scramble reading order.'
-      : 'Clean single-column structure ensures 100% accurate ATS text parsing.',
-    pointsEarned: layoutRisk ? 6 : 25,
+    severity: isEmptyResume || layoutRisk ? 'error' : 'pass',
+    detail: isEmptyResume
+      ? 'Add resume content to evaluate layout compatibility.'
+      : layoutRisk
+        ? 'Multi-column layout or complex tables detected — ATS parsers often scramble reading order.'
+        : 'Clean single-column structure ensures 100% accurate ATS text parsing.',
+    pointsEarned: isEmptyResume ? 0 : layoutRisk ? 6 : 25,
     pointsMax: 25,
   });
 
@@ -228,26 +311,45 @@ export function evaluateResumeAts(
   checks.push({
     id: 'verbs',
     label: 'Strong Action Verbs',
-    severity: weakBulletsCount === 0 && totalBulletsCount > 0 ? 'pass' : weakBulletsCount <= 2 ? 'warning' : 'error',
+    severity:
+      totalBulletsCount === 0
+        ? 'error'
+        : weakBulletsCount === 0
+          ? 'pass'
+          : weakBulletsCount <= 2
+            ? 'warning'
+            : 'error',
     detail:
-      weakBulletsCount === 0 && totalBulletsCount > 0
-        ? 'Every bullet starts with a strong, active verb.'
-        : `${weakBulletsCount} bullet(s) start with passive phrases ("Responsible for", "Helped", "Worked on"). Use Impact Booster to upgrade them.`,
+      totalBulletsCount === 0
+        ? 'Add achievement bullet points under Work Experience or Projects to showcase your impact.'
+        : weakBulletsCount === 0
+          ? 'Every bullet starts with a strong, active verb.'
+          : `${weakBulletsCount} bullet(s) start with passive phrases ("Responsible for", "Helped", "Worked on"). Use Impact Booster to upgrade them.`,
     pointsEarned: verbPts,
     pointsMax: 20,
   });
 
   // 5. Quantified Achievements / Metrics (20 pts)
-  const metricRatio = totalBulletsCount > 0 ? Math.min(1, quantifiedBulletsCount / Math.max(1, totalBulletsCount * 0.6)) : 0;
+  const metricRatio =
+    totalBulletsCount > 0 ? Math.min(1, quantifiedBulletsCount / Math.max(1, totalBulletsCount * 0.6)) : 0;
   const metricPts = Math.round(metricRatio * 20);
   checks.push({
     id: 'metrics',
     label: 'Quantified Impact & Metrics',
-    severity: quantifiedBulletsCount >= Math.max(2, Math.ceil(totalBulletsCount * 0.5)) ? 'pass' : quantifiedBulletsCount >= 1 ? 'warning' : 'error',
+    severity:
+      totalBulletsCount === 0
+        ? 'error'
+        : quantifiedBulletsCount >= Math.max(2, Math.ceil(totalBulletsCount * 0.5))
+          ? 'pass'
+          : quantifiedBulletsCount >= 1
+            ? 'warning'
+            : 'error',
     detail:
-      quantifiedBulletsCount >= Math.max(2, Math.ceil(totalBulletsCount * 0.5))
-        ? `${quantifiedBulletsCount} of ${totalBulletsCount} bullets include measurable numbers or percentages.`
-        : `Only ${quantifiedBulletsCount} of ${totalBulletsCount} bullets include metrics (e.g., "reduced load time by 35%", "served 10k+ users").`,
+      totalBulletsCount === 0
+        ? 'Add bullet points with measurable numbers (e.g., "reduced load time by 35%", "served 10k+ users").'
+        : quantifiedBulletsCount >= Math.max(2, Math.ceil(totalBulletsCount * 0.5))
+          ? `${quantifiedBulletsCount} of ${totalBulletsCount} bullets include measurable numbers or percentages.`
+          : `Only ${quantifiedBulletsCount} of ${totalBulletsCount} bullets include metrics (e.g., "reduced load time by 35%", "served 10k+ users").`,
     pointsEarned: metricPts,
     pointsMax: 20,
   });
@@ -256,7 +358,11 @@ export function evaluateResumeAts(
   const keywords = extractKeywordsMatch(plainText, jobDescription);
   const keywordScore = keywords.keywordCoveragePercent;
 
-  const fallbackSemantic = jobDescription.trim() ? computeLocalTfIdfSimilarity(plainText, jobDescription) : 78;
+  const fallbackSemantic = isEmptyResume
+    ? 0
+    : jobDescription.trim()
+      ? computeLocalTfIdfSimilarity(plainText, jobDescription)
+      : 78;
   const semanticScore =
     typeof options.semanticScoreOverride === 'number' && !Number.isNaN(options.semanticScoreOverride)
       ? Math.max(0, Math.min(100, Math.round(options.semanticScoreOverride)))
@@ -264,10 +370,11 @@ export function evaluateResumeAts(
 
   const impactScore = Math.round(((verbPts + metricPts) / 40) * 100);
 
-  // Weighted overall ATS score
-  const overallScore = jobDescription.trim()
-    ? Math.round(formatScore * 0.35 + keywordScore * 0.35 + semanticScore * 0.2 + impactScore * 0.1)
-    : Math.round(formatScore * 0.7 + impactScore * 0.3);
+  const overallScore = isEmptyResume
+    ? 0
+    : jobDescription.trim()
+      ? Math.round(formatScore * 0.35 + keywordScore * 0.35 + semanticScore * 0.2 + impactScore * 0.1)
+      : Math.round(formatScore * 0.7 + impactScore * 0.3);
 
   return {
     overallScore: Math.max(0, Math.min(100, overallScore)),

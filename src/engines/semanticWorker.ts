@@ -1,6 +1,5 @@
 import { pipeline, env } from '@huggingface/transformers';
 
-// Always fetch quantized ONNX weights from Hugging Face CDN in browser (cached in Cache Storage)
 env.allowLocalModels = false;
 env.useBrowserCache = true;
 
@@ -13,9 +12,15 @@ let embedderPromise: Promise<Embedder> | null = null;
 
 async function getEmbedder(): Promise<Embedder> {
   if (!embedderPromise) {
-    embedderPromise = pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {
-      dtype: 'q8',
-    }) as unknown as Promise<Embedder>;
+    embedderPromise = (
+      pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {
+        dtype: 'q8',
+      }) as unknown as Promise<Embedder>
+    ).catch((err) => {
+      // Clear cached promise so transient network failures can retry later
+      embedderPromise = null;
+      throw err;
+    });
   }
   return embedderPromise;
 }
@@ -29,8 +34,8 @@ function dotProduct(a: Float32Array, b: Float32Array): number {
   return sum;
 }
 
-self.onmessage = async (event: MessageEvent<{ id: number; cvText: string; jdText: string }>) => {
-  const { id, cvText, jdText } = event.data;
+self.onmessage = async (event: MessageEvent<{ id: number; cvText?: string; jdText?: string }>) => {
+  const { id, cvText = '', jdText = '' } = event.data || { id: 0 };
   if (!cvText.trim() || !jdText.trim()) {
     self.postMessage({ id, status: 'ready', score: 0 });
     return;
@@ -40,14 +45,12 @@ self.onmessage = async (event: MessageEvent<{ id: number; cvText: string; jdText
     self.postMessage({ id, status: 'loading' });
     const extractor = await getEmbedder();
 
-    // Limit to ~1600 chars for fast sub-second browser inference
     const [cvVec, jdVec] = await Promise.all([
       extractor(cvText.slice(0, 1600), { pooling: 'mean', normalize: true }),
       extractor(jdText.slice(0, 1600), { pooling: 'mean', normalize: true }),
     ]);
 
     const cosine = dotProduct(cvVec.data, jdVec.data);
-    // Calibrate MiniLM cosine similarity (typical good resume-JD match: 0.45 - 0.85) to 0 - 100
     const score = Math.max(0, Math.min(100, Math.round(Math.max(0, cosine) * 112)));
     self.postMessage({ id, status: 'ready', score });
   } catch (err) {

@@ -41,6 +41,7 @@ export function App() {
   const [isParsing, setIsParsing] = React.useState(false);
   const [parseError, setParseError] = React.useState<string | null>(null);
   const [savedVersions, setSavedVersions] = React.useState<SavedVersion[]>([]);
+  const [justSaved, setJustSaved] = React.useState(false);
   const [semanticScore, setSemanticScore] = React.useState<number | null>(null);
   const [semanticStatus, setSemanticStatus] = React.useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle');
 
@@ -214,23 +215,37 @@ export function App() {
     await saveResumeVersion(version);
     const all = await listResumeVersions();
     setSavedVersions(all);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
+
+  const syncParsedDocFromResume = (nextResume: ResumeData, label: string) => {
+    setParsedDoc({
+      fileName: label,
+      fileType: 'sample',
+      rawText: resumeToPlainText(nextResume),
+      pageCount: 1,
+      hasMultiColumnRisk: false,
+      hasTablesOrGraphicsRisk: false,
+      extractedImages: nextResume.photoDataUrl
+        ? [
+            {
+              id: 'imported-photo',
+              dataUrl: nextResume.photoDataUrl,
+              width: 240,
+              height: 240,
+              source: 'upload',
+            },
+          ]
+        : [],
+      resume: nextResume,
+    });
   };
 
   const handleLoadVersion = (v: SavedVersion) => {
     setResume(v.resume);
     setJobDescription(v.jobDescription);
-    if (!parsedDoc) {
-      setParsedDoc({
-        fileName: `${v.name}.json`,
-        fileType: 'sample',
-        rawText: resumeToPlainText(v.resume),
-        pageCount: 1,
-        hasMultiColumnRisk: false,
-        hasTablesOrGraphicsRisk: false,
-        extractedImages: [],
-        resume: v.resume,
-      });
-    }
+    syncParsedDocFromResume(v.resume, `${v.name}.json`);
   };
 
   const handleDeleteVersion = async (id: string) => {
@@ -257,7 +272,7 @@ export function App() {
   }, [resume, jobDescription, semanticScore, semanticStatus]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <div id="top" className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <HeroHeader
         onLoadSample={handleLoadSample}
         onSaveVersion={handleSaveVersion}
@@ -267,6 +282,7 @@ export function App() {
         hasResume={Boolean(resume)}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        justSaved={justSaved}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
@@ -319,7 +335,10 @@ export function App() {
                   resume={resume}
                   template={template}
                   onTemplateChange={setTemplate}
-                  onImportJson={(imported) => setResume(imported)}
+                  onImportJson={(imported) => {
+                    setResume(imported);
+                    syncParsedDocFromResume(imported, `${imported.contact.fullName || 'Imported'}.json`);
+                  }}
                 />
               </div>
             </div>

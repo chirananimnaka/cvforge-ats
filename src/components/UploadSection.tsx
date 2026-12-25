@@ -54,12 +54,35 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onUploadCustomPhoto(reader.result);
+      if (typeof reader.result !== 'string') return;
+      const rawUrl = reader.result;
+      // Convert WebP or other formats to PNG via canvas so @react-pdf/renderer always renders it cleanly
+      if (/^data:image\/(png|jpe?g);base64,/i.test(rawUrl)) {
+        onUploadCustomPhoto(rawUrl);
+        return;
       }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 300;
+          canvas.height = img.naturalHeight || 300;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            onUploadCustomPhoto(canvas.toDataURL('image/png'));
+            return;
+          }
+        } catch {
+          // Fallback
+        }
+        onUploadCustomPhoto(rawUrl);
+      };
+      img.src = rawUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -135,6 +158,15 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
       {!parsedDoc && (
         <div className="p-6">
           <div
+            role="button"
+            tabIndex={0}
+            aria-label="Upload CV file (PDF or DOCX)"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragActive(true);
@@ -342,7 +374,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyCleanText}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 hover:bg-white transition cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer"
                   >
                     {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     <span>{copied ? 'Copied!' : 'Copy ATS Text'}</span>

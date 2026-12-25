@@ -5,10 +5,26 @@ const DB_VERSION = 1;
 const STORE_NAME = 'versions';
 const DRAFT_KEY = 'cvforge_ats_active_draft';
 
+let cachedDbPromise: Promise<IDBDatabase | null> | null = null;
+
+function isValidResumeShape(val: unknown): val is ResumeData {
+  if (!val || typeof val !== 'object') return false;
+  const r = val as Partial<ResumeData>;
+  return (
+    Boolean(r.contact && typeof r.contact === 'object') &&
+    Array.isArray(r.experience) &&
+    Array.isArray(r.projects) &&
+    Array.isArray(r.skills) &&
+    Array.isArray(r.education) &&
+    Array.isArray(r.sectionOrder)
+  );
+}
+
 function openDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (cachedDbPromise) return cachedDbPromise;
 
-  return new Promise((resolve) => {
+  cachedDbPromise = new Promise((resolve) => {
     try {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
@@ -17,12 +33,28 @@ function openDb(): Promise<IDBDatabase | null> {
           db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onclose = () => {
+          cachedDbPromise = null;
+        };
+        resolve(db);
+      };
+      req.onerror = () => {
+        cachedDbPromise = null;
+        resolve(null);
+      };
+      req.onblocked = () => {
+        cachedDbPromise = null;
+        resolve(null);
+      };
     } catch {
+      cachedDbPromise = null;
       resolve(null);
     }
   });
+
+  return cachedDbPromise;
 }
 
 export async function saveResumeVersion(version: SavedVersion): Promise<void> {
@@ -39,10 +71,15 @@ export async function saveResumeVersion(version: SavedVersion): Promise<void> {
   }
 
   return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(version);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(version);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
   });
 }
 
@@ -51,21 +88,33 @@ export async function listResumeVersions(): Promise<SavedVersion[]> {
   if (!db) {
     try {
       const raw = localStorage.getItem('cvforge_versions_fallback');
-      return raw ? (JSON.parse(raw) as SavedVersion[]) : [];
+      const parsed = raw ? (JSON.parse(raw) as unknown[]) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (v): v is SavedVersion =>
+              Boolean(v && typeof v === 'object' && typeof (v as SavedVersion).updatedAt === 'string' && isValidResumeShape((v as SavedVersion).resume))
+          )
+        : [];
     } catch {
       return [];
     }
   }
 
   return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => {
-      const items = (req.result as SavedVersion[]) || [];
-      items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-      resolve(items);
-    };
-    req.onerror = () => resolve([]);
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        const items = ((req.result as SavedVersion[]) || []).filter(
+          (v) => typeof v?.updatedAt === 'string' && isValidResumeShape(v.resume)
+        );
+        items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        resolve(items);
+      };
+      req.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
   });
 }
 
@@ -85,10 +134,15 @@ export async function deleteResumeVersion(id: string): Promise<void> {
   }
 
   return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
   });
 }
 
@@ -96,7 +150,15 @@ export function saveActiveDraft(resume: ResumeData, jobDescription: string): voi
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ resume, jobDescription }));
   } catch {
-    // Ignore quota errors (e.g., huge photo)
+    // Retry without large base64 photo so text edits are NEVER lost on QuotaExceededError
+    try {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ resume: { ...resume, photoDataUrl: null }, jobDescription })
+      );
+    } catch {
+      // Storage completely unavailable
+    }
   }
 }
 
@@ -104,7 +166,12 @@ export function loadActiveDraft(): { resume: ResumeData; jobDescription: string 
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as { resume: ResumeData; jobDescription: string };
+    const parsed = JSON.parse(raw) as { resume?: unknown; jobDescription?: unknown };
+    if (!parsed || !isValidResumeShape(parsed.resume)) return null;
+    return {
+      resume: parsed.resume,
+      jobDescription: typeof parsed.jobDescription === 'string' ? parsed.jobDescription : '',
+    };
   } catch {
     return null;
   }

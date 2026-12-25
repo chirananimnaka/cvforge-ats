@@ -9,7 +9,7 @@ interface Props {
 
 const executiveStyles = StyleSheet.create({
   page: {
-    paddingTop: 0,
+    paddingTop: 28,
     paddingBottom: 30,
     paddingHorizontal: 0,
     fontFamily: 'Helvetica',
@@ -19,6 +19,7 @@ const executiveStyles = StyleSheet.create({
     backgroundColor: '#ffffff',
   },
   banner: {
+    marginTop: -28,
     backgroundColor: '#0f172a',
     paddingTop: 26,
     paddingBottom: 22,
@@ -77,6 +78,11 @@ const executiveStyles = StyleSheet.create({
     paddingHorizontal: 11,
     borderRadius: 3,
   },
+  summaryText: {
+    fontSize: 9.3,
+    lineHeight: 1.42,
+    color: '#334155',
+  },
   section: {
     marginBottom: 13,
   },
@@ -113,12 +119,17 @@ const executiveStyles = StyleSheet.create({
     marginBottom: 1.5,
   },
   itemTitle: {
+    flex: 1,
+    paddingRight: 10,
     fontSize: 10.2,
     lineHeight: 1.25,
     fontFamily: 'Helvetica-Bold',
     color: '#0f172a',
   },
   itemMeta: {
+    flexShrink: 0,
+    maxWidth: '40%',
+    textAlign: 'right',
     fontSize: 8.8,
     lineHeight: 1.25,
     color: '#0369a1',
@@ -147,20 +158,17 @@ const executiveStyles = StyleSheet.create({
     color: '#334155',
   },
   skillRow: {
-    flexDirection: 'row',
     marginBottom: 4,
-    flexWrap: 'wrap',
   },
   skillCategory: {
     fontFamily: 'Helvetica-Bold',
     fontSize: 9.3,
     color: '#0f172a',
-    marginRight: 5,
   },
   skillItems: {
     fontSize: 9.3,
+    lineHeight: 1.4,
     color: '#334155',
-    flex: 1,
   },
 });
 
@@ -222,6 +230,11 @@ const modernStyles = StyleSheet.create({
     height: 68,
     objectFit: 'cover',
   },
+  summaryText: {
+    fontSize: 9.3,
+    lineHeight: 1.42,
+    color: '#1e293b',
+  },
   section: {
     marginBottom: 12,
   },
@@ -247,12 +260,17 @@ const modernStyles = StyleSheet.create({
     marginBottom: 1.5,
   },
   itemTitle: {
+    flex: 1,
+    paddingRight: 10,
     fontSize: 10.2,
     lineHeight: 1.25,
     fontFamily: 'Helvetica-Bold',
     color: '#0f172a',
   },
   itemMeta: {
+    flexShrink: 0,
+    maxWidth: '40%',
+    textAlign: 'right',
     fontSize: 8.8,
     lineHeight: 1.25,
     color: '#4f46e5',
@@ -281,20 +299,17 @@ const modernStyles = StyleSheet.create({
     color: '#1e293b',
   },
   skillRow: {
-    flexDirection: 'row',
     marginBottom: 3.5,
-    flexWrap: 'wrap',
   },
   skillCategory: {
     fontFamily: 'Helvetica-Bold',
     fontSize: 9.3,
     color: '#0f172a',
-    marginRight: 4,
   },
   skillItems: {
     fontSize: 9.3,
+    lineHeight: 1.4,
     color: '#334155',
-    flex: 1,
   },
 });
 
@@ -336,6 +351,11 @@ const classicStyles = StyleSheet.create({
     lineHeight: 1.4,
     color: '#1f2937',
   },
+  summaryText: {
+    fontSize: 9.8,
+    lineHeight: 1.38,
+    color: '#111827',
+  },
   section: {
     marginBottom: 11,
   },
@@ -361,12 +381,17 @@ const classicStyles = StyleSheet.create({
     marginBottom: 1,
   },
   itemTitle: {
+    flex: 1,
+    paddingRight: 10,
     fontSize: 10.4,
     lineHeight: 1.25,
     fontFamily: 'Times-Bold',
     color: '#000000',
   },
   itemMeta: {
+    flexShrink: 0,
+    maxWidth: '40%',
+    textAlign: 'right',
     fontSize: 9.5,
     lineHeight: 1.25,
     fontFamily: 'Times-Italic',
@@ -396,20 +421,17 @@ const classicStyles = StyleSheet.create({
     color: '#111827',
   },
   skillRow: {
-    flexDirection: 'row',
     marginBottom: 2.5,
-    flexWrap: 'wrap',
   },
   skillCategory: {
     fontFamily: 'Times-Bold',
     fontSize: 9.8,
     color: '#000000',
-    marginRight: 4,
   },
   skillItems: {
     fontSize: 9.8,
+    lineHeight: 1.38,
     color: '#111827',
-    flex: 1,
   },
 });
 
@@ -422,22 +444,27 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
   const contactItemsLine1 = [c.email, c.phone, c.location].filter(Boolean).join('  •  ');
   const contactItemsLine2 = [c.linkedin, c.github, c.website].filter(Boolean).join('  •  ');
 
+  // @react-pdf/renderer <Image> supports PNG and JPEG data URIs only (never SVG or WebP)
   const canRenderPhoto =
     (isExecutive || isModern) &&
     resume.showPhoto &&
     Boolean(resume.photoDataUrl) &&
-    !resume.photoDataUrl!.startsWith('data:image/svg+xml');
+    /^data:image\/(png|jpe?g);base64,/i.test(resume.photoDataUrl!);
 
   const renderSectionHeading = (title: string) => {
     if (isExecutive) {
       return (
-        <View style={executiveStyles.sectionHeaderRow}>
+        <View style={executiveStyles.sectionHeaderRow} minPresenceAhead={50}>
           <View style={executiveStyles.sectionAccentDot} />
           <Text style={executiveStyles.sectionTitle}>{title}</Text>
         </View>
       );
     }
-    return <Text style={s.sectionTitle}>{title}</Text>;
+    return (
+      <Text style={s.sectionTitle} minPresenceAhead={50}>
+        {title}
+      </Text>
+    );
   };
 
   const renderSection = (sectionId: SectionId) => {
@@ -448,11 +475,11 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
           <View key="summary" style={s.section}>
             {renderSectionHeading('Professional Summary')}
             {isExecutive ? (
-              <View style={executiveStyles.summaryBox}>
-                <Text style={s.bulletText}>{resume.summary.trim()}</Text>
+              <View style={executiveStyles.summaryBox} wrap={false}>
+                <Text style={s.summaryText}>{resume.summary.trim()}</Text>
               </View>
             ) : (
-              <Text style={s.bulletText}>{resume.summary.trim()}</Text>
+              <Text style={s.summaryText}>{resume.summary.trim()}</Text>
             )}
           </View>
         );
@@ -464,21 +491,23 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
             {renderSectionHeading('Work Experience')}
             {resume.experience.map((exp) => (
               <View key={exp.id} style={s.itemBlock}>
-                <View style={s.itemHeader}>
-                  <Text style={s.itemTitle}>{exp.role}</Text>
-                  <Text style={s.itemMeta}>
-                    {[exp.startDate, exp.endDate].filter(Boolean).join(' – ')}
-                  </Text>
+                <View wrap={false} minPresenceAhead={30}>
+                  <View style={s.itemHeader}>
+                    <Text style={s.itemTitle}>{exp.role}</Text>
+                    <Text style={s.itemMeta}>
+                      {[exp.startDate, exp.endDate].filter(Boolean).join(' – ')}
+                    </Text>
+                  </View>
+                  {(exp.company || exp.location) && (
+                    <Text style={s.itemSub}>
+                      {[exp.company, exp.location].filter(Boolean).join('  |  ')}
+                    </Text>
+                  )}
                 </View>
-                {(exp.company || exp.location) && (
-                  <Text style={s.itemSub}>
-                    {[exp.company, exp.location].filter(Boolean).join('  |  ')}
-                  </Text>
-                )}
                 {exp.bullets
                   .filter((b) => b.trim())
                   .map((bullet, idx) => (
-                    <View key={idx} style={s.bulletRow}>
+                    <View key={idx} style={s.bulletRow} wrap={false}>
                       <Text style={s.bulletDot}>•</Text>
                       <Text style={s.bulletText}>{bullet.trim()}</Text>
                     </View>
@@ -495,15 +524,17 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
             {renderSectionHeading('Key Projects')}
             {resume.projects.map((proj) => (
               <View key={proj.id} style={s.itemBlock}>
-                <View style={s.itemHeader}>
-                  <Text style={s.itemTitle}>{proj.name}</Text>
-                  {proj.link ? <Text style={s.itemMeta}>{proj.link}</Text> : null}
+                <View wrap={false} minPresenceAhead={30}>
+                  <View style={s.itemHeader}>
+                    <Text style={s.itemTitle}>{proj.name}</Text>
+                    {proj.link ? <Text style={s.itemMeta}>{proj.link}</Text> : null}
+                  </View>
+                  {proj.techStack ? <Text style={s.itemSub}>{proj.techStack}</Text> : null}
                 </View>
-                {proj.techStack ? <Text style={s.itemSub}>{proj.techStack}</Text> : null}
                 {proj.bullets
                   .filter((b) => b.trim())
                   .map((bullet, idx) => (
-                    <View key={idx} style={s.bulletRow}>
+                    <View key={idx} style={s.bulletRow} wrap={false}>
                       <Text style={s.bulletDot}>•</Text>
                       <Text style={s.bulletText}>{bullet.trim()}</Text>
                     </View>
@@ -519,9 +550,11 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
           <View key="skills" style={s.section}>
             {renderSectionHeading('Technical Skills')}
             {resume.skills.map((group) => (
-              <View key={group.id} style={s.skillRow}>
-                <Text style={s.skillCategory}>{group.category}:</Text>
-                <Text style={s.skillItems}>{group.items.join(', ')}</Text>
+              <View key={group.id} style={s.skillRow} wrap={false}>
+                <Text style={s.skillItems}>
+                  <Text style={s.skillCategory}>{group.category}: </Text>
+                  {group.items.join(', ')}
+                </Text>
               </View>
             ))}
           </View>
@@ -533,7 +566,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
           <View key="education" style={s.section}>
             {renderSectionHeading('Education')}
             {resume.education.map((edu) => (
-              <View key={edu.id} style={s.itemBlock}>
+              <View key={edu.id} style={s.itemBlock} wrap={false}>
                 <View style={s.itemHeader}>
                   <Text style={s.itemTitle}>{edu.degree}</Text>
                   <Text style={s.itemMeta}>{edu.graduationDate}</Text>
@@ -558,7 +591,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
             {resume.certifications
               .filter((x) => x.trim())
               .map((cert, idx) => (
-                <View key={idx} style={s.bulletRow}>
+                <View key={idx} style={s.bulletRow} wrap={false}>
                   <Text style={s.bulletDot}>•</Text>
                   <Text style={s.bulletText}>{cert.trim()}</Text>
                 </View>
@@ -577,7 +610,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
       <Page size="A4" style={s.page}>
         {isExecutive ? (
           <>
-            <View style={executiveStyles.banner}>
+            <View style={executiveStyles.banner} wrap={false}>
               <View style={executiveStyles.bannerLeft}>
                 <Text style={executiveStyles.name}>{c.fullName || 'Your Name'}</Text>
                 {c.headline ? <Text style={executiveStyles.headline}>{c.headline}</Text> : null}
@@ -600,7 +633,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
           </>
         ) : isModern ? (
           <>
-            <View style={modernStyles.headerRow}>
+            <View style={modernStyles.headerRow} wrap={false}>
               <View style={modernStyles.headerLeft}>
                 <Text style={modernStyles.name}>{c.fullName || 'Your Name'}</Text>
                 {c.headline ? <Text style={modernStyles.headline}>{c.headline}</Text> : null}
@@ -621,7 +654,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
           </>
         ) : (
           <>
-            <View style={classicStyles.headerCenter}>
+            <View style={classicStyles.headerCenter} wrap={false}>
               <Text style={classicStyles.name}>{c.fullName || 'Your Name'}</Text>
               {c.headline ? <Text style={classicStyles.headline}>{c.headline}</Text> : null}
               <Text style={classicStyles.contactLine}>
