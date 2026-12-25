@@ -18,7 +18,22 @@ import {
 import { createSampleParsedDocument, SAMPLE_JOB_DESCRIPTION } from './data/sampleCv';
 import type { ParsedDocument, PdfTemplateId, ResumeData, SavedVersion } from './types/resume';
 
+function getInitialTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = localStorage.getItem('cvforge_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch {
+    // Ignore
+  }
+  return 'light';
+}
+
 export function App() {
+  const [theme, setTheme] = React.useState<'light' | 'dark'>(getInitialTheme);
   const [parsedDoc, setParsedDoc] = React.useState<ParsedDocument | null>(null);
   const [resume, setResume] = React.useState<ResumeData | null>(null);
   const [jobDescription, setJobDescription] = React.useState<string>('');
@@ -31,6 +46,21 @@ export function App() {
 
   const workerRef = React.useRef<Worker | null>(null);
   const requestIdRef = React.useRef(0);
+
+  // Apply Dark/Light theme class to <html>
+  React.useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('cvforge_theme', theme);
+    } catch {
+      // Ignore
+    }
+  }, [theme]);
 
   // Load saved versions & previous draft on mount
   React.useEffect(() => {
@@ -116,7 +146,6 @@ export function App() {
     return () => clearTimeout(timer);
   }, [resume, jobDescription]);
 
-  // Cleanup worker on unmount
   React.useEffect(() => {
     return () => {
       workerRef.current?.terminate();
@@ -228,7 +257,7 @@ export function App() {
   }, [resume, jobDescription, semanticScore, semanticStatus]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <HeroHeader
         onLoadSample={handleLoadSample}
         onSaveVersion={handleSaveVersion}
@@ -236,9 +265,11 @@ export function App() {
         onLoadVersion={handleLoadVersion}
         onDeleteVersion={handleDeleteVersion}
         hasResume={Boolean(resume)}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
         <UploadSection
           parsedDoc={parsedDoc}
           resume={resume}
@@ -288,6 +319,7 @@ export function App() {
                   resume={resume}
                   template={template}
                   onTemplateChange={setTemplate}
+                  onImportJson={(imported) => setResume(imported)}
                 />
               </div>
             </div>
@@ -295,11 +327,12 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10 transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <p>
-            <strong className="text-slate-700">CVForge ATS</strong> — Open-source, local-first ATS
-            Resume Optimizer. Zero API keys, zero tracking, 100% browser-only.
+            <strong className="text-slate-700 dark:text-slate-200">CVForge ATS</strong> —
+            Open-source, local-first ATS Resume Optimizer. Zero API keys, zero tracking, 100%
+            browser-only.
           </p>
           <p>
             Built with React, TypeScript, pdf.js, Transformers.js &amp; @react-pdf/renderer · MIT

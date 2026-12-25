@@ -1,21 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CVForge ATS — Local-First, Privacy-First ATS Resume Optimizer</title>
+    <title>CVForge ATS — Free Local-First, Privacy-First ATS Resume Optimizer</title>
     <meta
       name="description"
-      content="Optimize your CV for ATS systems 100% locally in your browser. Zero API keys, 100% privacy, automatic photo extraction, ATS X-Ray view, local AI keyword matching, and real text-selectable PDF export."
+      content="Free, open-source ATS Resume Optimizer that runs 100% locally in your browser. Zero API keys, 100% privacy, automatic CV photo extraction, ATS X-Ray view, local AI keyword matching (Transformers.js), and real text-selectable PDF export."
     />
+    <meta
+      name="keywords"
+      content="ATS resume optimizer, free ATS resume checker, local-first resume builder, privacy-first CV builder, ATS friendly PDF resume, Canva CV ATS fix, open source resume builder, Transformers.js resume matcher, react pdf resume"
+    />
+    <meta name="author" content="Chirana Nimnaka" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="canonical" href="https://chirananimnaka.github.io/cvforge-ats/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Open Graph / LinkedIn / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://chirananimnaka.github.io/cvforge-ats/" />
+    <meta property="og:title" content="CVForge ATS — Local-First, Privacy-First ATS Resume Optimizer" />
+    <meta
+      property="og:description"
+      content="Turn your old PDF/DOCX CV into an interview-winning, ATS-safe PDF 100% inside your browser. Zero API keys, zero tracking, local AI matching."
+    />
+    <meta property="og:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.svg" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://chirananimnaka.github.io/cvforge-ats/" />
+    <meta name="twitter:title" content="CVForge ATS — Local-First ATS Resume Optimizer" />
+    <meta
+      name="twitter:description"
+      content="100% free & browser-only ATS CV optimizer with auto photo extraction, ATS X-Ray, local MiniLM AI scoring, and vector PDF export."
+    />
+    <meta name="twitter:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.svg" />
+
+    <!-- Structured Data (JSON-LD) for Google Rich Results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CVForge ATS",
+        "url": "https://chirananimnaka.github.io/cvforge-ats/",
+        "description": "Local-First, Privacy-First ATS Resume Optimizer running 100% inside the browser with zero API keys.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "PDF and DOCX Resume Parsing with Automatic Profile Photo Extraction",
+          "Side-by-Side ATS X-Ray Text Inspection",
+          "Local In-Browser Semantic AI Matching via Transformers.js",
+          "Drag-and-Drop Resume Section Editor and STAR/XYZ Bullet Booster",
+          "Real Text-Selectable Vector PDF Export with 3 Templates"
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Prevent dark-mode flash on load -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cvforge_theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-300 selection:bg-indigo-200 selection:text-indigo-950 dark:selection:bg-indigo-500/40 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

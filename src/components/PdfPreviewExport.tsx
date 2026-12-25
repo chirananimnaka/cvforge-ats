@@ -6,6 +6,7 @@ import {
   FileCheck2,
   LayoutTemplate,
   FileJson,
+  Upload,
   CheckCircle2,
   Crown,
 } from 'lucide-react';
@@ -16,15 +17,18 @@ interface PdfPreviewExportProps {
   resume: ResumeData;
   template: PdfTemplateId;
   onTemplateChange: (t: PdfTemplateId) => void;
+  onImportJson: (data: ResumeData) => void;
 }
 
 export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
   resume,
   template,
   onTemplateChange,
+  onImportJson,
 }) => {
   const [isExporting, setIsExporting] = React.useState(false);
   const [exportSuccess, setExportSuccess] = React.useState(false);
+  const jsonInputRef = React.useRef<HTMLInputElement>(null);
 
   const generatePdfBlob = async (): Promise<Blob> => {
     const doc = <ResumePdfDocument resume={resume} template={template} />;
@@ -73,6 +77,24 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  const handleImportJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as ResumeData;
+        if (parsed && parsed.contact && Array.isArray(parsed.sectionOrder)) {
+          onImportJson(parsed);
+        }
+      } catch {
+        // Ignore malformed JSON
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const isExecutive = template === 'executive-slate';
@@ -248,29 +270,31 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col animate-fade-up transition-colors duration-300">
+      <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
             4
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               Live Preview &amp; Export ATS-Safe PDF
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               3 recruiter-grade templates · 100% real vector selectable text PDF
             </p>
           </div>
         </div>
 
         {/* 3-Template Switcher */}
-        <div className="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200 gap-0.5">
+        <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 gap-0.5">
           <button
             type="button"
             onClick={() => onTemplateChange('executive-slate')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              isExecutive ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              isExecutive
+                ? 'bg-slate-900 dark:bg-sky-500 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Crown className="w-3.5 h-3.5" />
@@ -280,7 +304,9 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
             type="button"
             onClick={() => onTemplateChange('modern-photo')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              isModern ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              isModern
+                ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LayoutTemplate className="w-3.5 h-3.5" />
@@ -291,8 +317,8 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
             onClick={() => onTemplateChange('classic-ats')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               template === 'classic-ats'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <FileCheck2 className="w-3.5 h-3.5" />
@@ -302,13 +328,13 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
       </div>
 
       {/* Export Action Bar */}
-      <div className="px-5 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={isExporting}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm transition cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-60"
           >
             <Download className="w-4 h-4" />
             <span>{isExporting ? 'Generating Vector PDF...' : 'Download ATS-Safe PDF'}</span>
@@ -318,7 +344,7 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
             type="button"
             disabled={isExporting}
             onClick={handleOpenPdfTab}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Inspect Real PDF</span>
@@ -327,24 +353,40 @@ export const PdfPreviewExport: React.FC<PdfPreviewExportProps> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-slate-600 border border-slate-200 text-xs font-medium hover:bg-slate-100 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <FileJson className="w-3.5 h-3.5" />
             <span>Export JSON</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => jsonInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Import JSON</span>
+          </button>
+          <input
+            ref={jsonInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleImportJsonFile}
+          />
         </div>
 
         {exportSuccess && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4" /> Real text-selectable PDF downloaded!
           </span>
         )}
       </div>
 
-      {/* Live Paper Preview */}
-      <div className="p-5 sm:p-7 bg-slate-100/80 flex justify-center">
+      {/* Live Paper Preview (Always crisp white paper for true PDF WYSIWYG accuracy) */}
+      <div className="p-5 sm:p-7 bg-slate-100/90 dark:bg-slate-950/70 flex justify-center">
         <div
-          className={`w-full max-w-[740px] bg-white shadow-xl border border-slate-200 rounded-sm overflow-hidden ${
+          className={`w-full max-w-[740px] bg-white text-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden transition-all duration-300 ${
             isExecutive || isModern ? 'font-sans' : 'font-serif'
           }`}
         >

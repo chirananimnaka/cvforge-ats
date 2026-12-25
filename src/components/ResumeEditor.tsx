@@ -50,6 +50,9 @@ const SECTION_LABELS: Record<SectionId, string> = {
   certifications: 'Certifications',
 };
 
+const INPUT_CLASS =
+  'rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/70 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition';
+
 const SortableSectionPill: React.FC<{
   id: SectionId;
   active: boolean;
@@ -68,7 +71,7 @@ const SortableSectionPill: React.FC<{
       className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
         active
           ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
       }`}
     >
       <button
@@ -76,7 +79,7 @@ const SortableSectionPill: React.FC<{
         {...attributes}
         {...listeners}
         className={`cursor-grab active:cursor-grabbing p-0.5 ${
-          active ? 'text-indigo-200 hover:text-white' : 'text-slate-400 hover:text-slate-600'
+          active ? 'text-indigo-200 hover:text-white' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
         }`}
         title="Drag to reorder section in your CV"
       >
@@ -178,17 +181,17 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col animate-fade-up transition-colors duration-300">
+      <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
             3
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               Rearrange Sections &amp; Optimize Content
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Drag sections to reorder · Click Impact Booster to upgrade bullets to STAR/XYZ
             </p>
           </div>
@@ -198,7 +201,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
           <button
             type="button"
             onClick={handleBoostAllWeak}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 transition cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Boost All Weak Bullets</span>
@@ -209,8 +212,8 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
             onClick={toggleOllama}
             className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition cursor-pointer ${
               ollamaEnabled
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
             title="Optional: Connect to local Ollama (localhost:11434) for LLM bullet rewriting"
           >
@@ -221,7 +224,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
       </div>
 
       {ollamaStatus.checked && !ollamaStatus.available && (
-        <div className="mx-5 mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center gap-2">
+        <div className="mx-5 mt-3 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>
             Local Ollama not detected on <code className="font-mono">localhost:11434</code>. No
@@ -232,8 +235,8 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
       )}
 
       {/* Drag & Drop Section Order Bar */}
-      <div className="px-5 py-3 bg-slate-50/70 border-b border-slate-100">
-        <p className="text-[11px] font-semibold text-slate-500 mb-2">
+      <div className="px-5 py-3 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800">
+        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
           Section Order (Drag grip handles to rearrange how sections appear on your PDF):
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -243,7 +246,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
             className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition cursor-pointer ${
               activeTab === 'contact'
                 ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
             Header &amp; Contact
@@ -281,7 +284,9 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
               ] as const
             ).map(([field, label]) => (
               <div key={field}>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">{label}</label>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  {label}
+                </label>
                 <input
                   type="text"
                   value={resume.contact[field]}
@@ -291,7 +296,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       contact: { ...resume.contact, [field]: e.target.value },
                     })
                   }
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                  className={`w-full ${INPUT_CLASS} py-2`}
                 />
               </div>
             ))}
@@ -300,7 +305,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
 
         {activeTab === 'summary' && (
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
               Professional Summary (2–3 concise lines tailored to the Job Description)
             </label>
             <textarea
@@ -308,7 +313,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
               onChange={(e) => onChange({ ...resume, summary: e.target.value })}
               rows={4}
               placeholder="Results-driven Software Engineer with 4+ years of experience building scalable React and TypeScript applications..."
-              className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className={`w-full ${INPUT_CLASS} p-3 leading-relaxed`}
             />
           </div>
         )}
@@ -316,9 +321,14 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         {activeTab === 'experience' && (
           <div className="space-y-4">
             {resume.experience.map((exp, expIdx) => (
-              <div key={exp.id} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/40">
+              <div
+                key={exp.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700/80 p-4 space-y-3 bg-slate-50/40 dark:bg-slate-800/40"
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-700">Role #{expIdx + 1}</span>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    Role #{expIdx + 1}
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
@@ -327,7 +337,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         experience: resume.experience.filter((e) => e.id !== exp.id),
                       })
                     }
-                    className="text-xs text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-rose-500 hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
@@ -343,7 +353,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[expIdx] = { ...exp, role: e.target.value };
                       onChange({ ...resume, experience: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+                    className={`${INPUT_CLASS} font-medium`}
                   />
                   <input
                     type="text"
@@ -354,7 +364,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[expIdx] = { ...exp, company: e.target.value };
                       onChange({ ...resume, experience: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800"
+                    className={INPUT_CLASS}
                   />
                   <input
                     type="text"
@@ -365,7 +375,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[expIdx] = { ...exp, location: e.target.value };
                       onChange({ ...resume, experience: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800"
+                    className={INPUT_CLASS}
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -377,7 +387,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         next[expIdx] = { ...exp, startDate: e.target.value };
                         onChange({ ...resume, experience: next });
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                      className={INPUT_CLASS}
                     />
                     <input
                       type="text"
@@ -388,14 +398,16 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         next[expIdx] = { ...exp, endDate: e.target.value };
                         onChange({ ...resume, experience: next });
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                      className={INPUT_CLASS}
                     />
                   </div>
                 </div>
 
                 {/* Bullets */}
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold text-slate-500">Achievement Bullets</p>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Achievement Bullets
+                  </p>
                   {exp.bullets.map((bullet, bIdx) => {
                     const weak = isWeakBullet(bullet);
                     const hasMetric = hasQuantifiedMetric(bullet);
@@ -413,17 +425,17 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                               next[expIdx] = { ...exp, bullets };
                               onChange({ ...resume, experience: next });
                             }}
-                            className={`w-full rounded-lg border bg-white px-3 py-1.5 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${
-                              weak ? 'border-amber-300' : 'border-slate-200'
+                            className={`w-full ${INPUT_CLASS} leading-relaxed ${
+                              weak ? 'border-amber-300 dark:border-amber-500/60' : ''
                             }`}
                           />
                           <div className="flex items-center gap-2 mt-1">
                             {weak ? (
-                              <span className="text-[10px] text-amber-700 font-medium">
+                              <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">
                                 Passive opener detected — boost for higher ATS impact
                               </span>
                             ) : hasMetric ? (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-700 font-medium">
+                              <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
                                 <CheckCircle2 className="w-3 h-3" /> Strong action verb + metric
                               </span>
                             ) : (
@@ -450,7 +462,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                               key
                             )
                           }
-                          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+                          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
                           title="Rewrite bullet using STAR/XYZ impact formula"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
@@ -467,7 +479,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                             };
                             onChange({ ...resume, experience: next });
                           }}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
                           title="Delete bullet"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -483,7 +495,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[expIdx] = { ...exp, bullets: [...exp.bullets, ''] };
                       onChange({ ...resume, experience: next });
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Bullet
                   </button>
@@ -510,7 +522,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   ],
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add Work Experience
             </button>
@@ -520,9 +532,14 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         {activeTab === 'projects' && (
           <div className="space-y-4">
             {resume.projects.map((proj, pIdx) => (
-              <div key={proj.id} className="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/40">
+              <div
+                key={proj.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700/80 p-4 space-y-2.5 bg-slate-50/40 dark:bg-slate-800/40"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">Project #{pIdx + 1}</span>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    Project #{pIdx + 1}
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
@@ -531,7 +548,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         projects: resume.projects.filter((p) => p.id !== proj.id),
                       })
                     }
-                    className="text-xs text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-rose-500 hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
@@ -546,7 +563,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[pIdx] = { ...proj, name: e.target.value };
                       onChange({ ...resume, projects: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+                    className={`${INPUT_CLASS} font-medium`}
                   />
                   <input
                     type="text"
@@ -557,7 +574,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[pIdx] = { ...proj, techStack: e.target.value };
                       onChange({ ...resume, projects: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    className={INPUT_CLASS}
                   />
                   <input
                     type="text"
@@ -568,7 +585,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[pIdx] = { ...proj, link: e.target.value };
                       onChange({ ...resume, projects: next });
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    className={INPUT_CLASS}
                   />
                 </div>
                 {proj.bullets.map((b, bIdx) => (
@@ -583,7 +600,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         next[pIdx] = { ...proj, bullets };
                         onChange({ ...resume, projects: next });
                       }}
-                      className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                      className={`flex-1 ${INPUT_CLASS}`}
                     />
                     <button
                       type="button"
@@ -600,7 +617,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                           `${proj.id}-${bIdx}`
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-semibold border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 cursor-pointer"
                     >
                       Boost
                     </button>
@@ -620,7 +637,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   ],
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add Project
             </button>
@@ -630,18 +647,21 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         {activeTab === 'skills' && (
           <div className="space-y-3">
             {resume.skills.map((group, gIdx) => (
-              <div key={group.id} className="rounded-xl border border-slate-200 p-3.5 bg-slate-50/40 space-y-2">
+              <div
+                key={group.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700/80 p-3.5 bg-slate-50/40 dark:bg-slate-800/40 space-y-2"
+              >
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={group.category}
-                    placeholder="Category (e.g. Frontend, Backend, Tools)"
+                    placeholder="Category (e.g. Frontend, Backend)"
                     onChange={(e) => {
                       const next = [...resume.skills];
                       next[gIdx] = { ...group, category: e.target.value };
                       onChange({ ...resume, skills: next });
                     }}
-                    className="w-48 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold"
+                    className={`w-44 ${INPUT_CLASS} font-semibold`}
                   />
                   <input
                     type="text"
@@ -658,7 +678,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       };
                       onChange({ ...resume, skills: next });
                     }}
-                    className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    className={`flex-1 ${INPUT_CLASS}`}
                   />
                   <button
                     type="button"
@@ -668,7 +688,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         skills: resume.skills.filter((g) => g.id !== group.id),
                       })
                     }
-                    className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -687,7 +707,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   ],
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add Skill Group
             </button>
@@ -697,7 +717,10 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         {activeTab === 'education' && (
           <div className="space-y-3">
             {resume.education.map((edu, eIdx) => (
-              <div key={edu.id} className="rounded-xl border border-slate-200 p-3.5 bg-slate-50/40 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div
+                key={edu.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700/80 p-3.5 bg-slate-50/40 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
                 <input
                   type="text"
                   value={edu.degree}
@@ -707,7 +730,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     next[eIdx] = { ...edu, degree: e.target.value };
                     onChange({ ...resume, education: next });
                   }}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+                  className={`${INPUT_CLASS} font-medium`}
                 />
                 <input
                   type="text"
@@ -718,7 +741,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     next[eIdx] = { ...edu, institution: e.target.value };
                     onChange({ ...resume, education: next });
                   }}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                  className={INPUT_CLASS}
                 />
                 <input
                   type="text"
@@ -729,7 +752,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     next[eIdx] = { ...edu, graduationDate: e.target.value };
                     onChange({ ...resume, education: next });
                   }}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                  className={INPUT_CLASS}
                 />
                 <div className="flex items-center gap-2">
                   <input
@@ -741,7 +764,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       next[eIdx] = { ...edu, gpa: e.target.value };
                       onChange({ ...resume, education: next });
                     }}
-                    className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    className={`flex-1 ${INPUT_CLASS}`}
                   />
                   <button
                     type="button"
@@ -751,7 +774,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                         education: resume.education.filter((x) => x.id !== edu.id),
                       })
                     }
-                    className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -776,7 +799,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   ],
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add Education
             </button>
@@ -796,7 +819,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     next[idx] = e.target.value;
                     onChange({ ...resume, certifications: next });
                   }}
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
+                  className={`flex-1 ${INPUT_CLASS}`}
                 />
                 <button
                   type="button"
@@ -806,7 +829,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                       certifications: resume.certifications.filter((_, i) => i !== idx),
                     })
                   }
-                  className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                  className="p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -815,7 +838,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
             <button
               type="button"
               onClick={() => onChange({ ...resume, certifications: [...resume.certifications, ''] })}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add Certification
             </button>
