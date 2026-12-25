@@ -22,7 +22,7 @@ export function App() {
   const [parsedDoc, setParsedDoc] = React.useState<ParsedDocument | null>(null);
   const [resume, setResume] = React.useState<ResumeData | null>(null);
   const [jobDescription, setJobDescription] = React.useState<string>('');
-  const [template, setTemplate] = React.useState<PdfTemplateId>('modern-photo');
+  const [template, setTemplate] = React.useState<PdfTemplateId>('executive-slate');
   const [isParsing, setIsParsing] = React.useState(false);
   const [parseError, setParseError] = React.useState<string | null>(null);
   const [savedVersions, setSavedVersions] = React.useState<SavedVersion[]>([]);
@@ -140,7 +140,7 @@ export function App() {
       setParsedDoc(doc);
       setResume(doc.resume);
       if (doc.resume.photoDataUrl) {
-        setTemplate('modern-photo');
+        setTemplate('executive-slate');
       }
     } catch (err) {
       setParseError(err instanceof Error ? err.message : 'Failed to parse file locally.');
@@ -155,7 +155,7 @@ export function App() {
     setParsedDoc(sampleDoc);
     setResume(sampleDoc.resume);
     setJobDescription(SAMPLE_JOB_DESCRIPTION);
-    setTemplate('modern-photo');
+    setTemplate('executive-slate');
   };
 
   const handleAddMissingSkill = (skill: string) => {
@@ -257,7 +257,7 @@ export function App() {
           onUploadCustomPhoto={(dataUrl) => {
             if (!resume) return;
             setResume({ ...resume, photoDataUrl: dataUrl, showPhoto: true });
-            setTemplate('modern-photo');
+            setTemplate('executive-slate');
           }}
         />
 

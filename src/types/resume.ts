@@ -115,7 +115,7 @@ export interface AtsScoreReport {
   totalBulletsCount: number;
 }
 
-export type PdfTemplateId = 'modern-photo' | 'classic-ats';
+export type PdfTemplateId = 'executive-slate' | 'modern-photo' | 'classic-ats';
 
 export interface SavedVersion {
   id: string;

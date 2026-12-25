@@ -7,14 +7,171 @@ interface Props {
   template: PdfTemplateId;
 }
 
+const executiveStyles = StyleSheet.create({
+  page: {
+    paddingTop: 0,
+    paddingBottom: 30,
+    paddingHorizontal: 0,
+    fontFamily: 'Helvetica',
+    fontSize: 9.6,
+    lineHeight: 1.42,
+    color: '#1e293b',
+    backgroundColor: '#ffffff',
+  },
+  banner: {
+    backgroundColor: '#0f172a',
+    paddingTop: 26,
+    paddingBottom: 22,
+    paddingHorizontal: 38,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+  bannerLeft: {
+    flex: 1,
+    paddingRight: 18,
+  },
+  name: {
+    fontSize: 20,
+    lineHeight: 1.2,
+    fontFamily: 'Helvetica-Bold',
+    color: '#ffffff',
+    letterSpacing: 0.4,
+    marginBottom: 4,
+  },
+  headline: {
+    fontSize: 10.8,
+    lineHeight: 1.3,
+    color: '#38bdf8',
+    fontFamily: 'Helvetica-Bold',
+    marginBottom: 8,
+  },
+  contactLine: {
+    fontSize: 8.6,
+    lineHeight: 1.45,
+    color: '#cbd5e1',
+  },
+  photoWrapper: {
+    width: 72,
+    height: 72,
+    borderRadius: 10,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#38bdf8',
+    backgroundColor: '#1e293b',
+  },
+  photo: {
+    width: 72,
+    height: 72,
+    objectFit: 'cover',
+  },
+  body: {
+    paddingHorizontal: 38,
+  },
+  summaryBox: {
+    backgroundColor: '#f8fafc',
+    borderLeftWidth: 3,
+    borderLeftColor: '#0284c7',
+    paddingVertical: 8,
+    paddingHorizontal: 11,
+    borderRadius: 3,
+  },
+  section: {
+    marginBottom: 13,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+    paddingBottom: 3,
+  },
+  sectionAccentDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#0284c7',
+    marginRight: 6,
+  },
+  sectionTitle: {
+    fontSize: 10.2,
+    lineHeight: 1.2,
+    fontFamily: 'Helvetica-Bold',
+    color: '#0f172a',
+    textTransform: 'uppercase',
+    letterSpacing: 0.9,
+  },
+  itemBlock: {
+    marginBottom: 8,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 1.5,
+  },
+  itemTitle: {
+    fontSize: 10.2,
+    lineHeight: 1.25,
+    fontFamily: 'Helvetica-Bold',
+    color: '#0f172a',
+  },
+  itemMeta: {
+    fontSize: 8.8,
+    lineHeight: 1.25,
+    color: '#0369a1',
+    fontFamily: 'Helvetica-Bold',
+  },
+  itemSub: {
+    fontSize: 9.2,
+    lineHeight: 1.3,
+    color: '#475569',
+    marginBottom: 3,
+  },
+  bulletRow: {
+    flexDirection: 'row',
+    marginBottom: 2.5,
+    paddingLeft: 4,
+  },
+  bulletDot: {
+    width: 10,
+    fontSize: 9.5,
+    color: '#0284c7',
+  },
+  bulletText: {
+    flex: 1,
+    fontSize: 9.3,
+    lineHeight: 1.4,
+    color: '#334155',
+  },
+  skillRow: {
+    flexDirection: 'row',
+    marginBottom: 4,
+    flexWrap: 'wrap',
+  },
+  skillCategory: {
+    fontFamily: 'Helvetica-Bold',
+    fontSize: 9.3,
+    color: '#0f172a',
+    marginRight: 5,
+  },
+  skillItems: {
+    fontSize: 9.3,
+    color: '#334155',
+    flex: 1,
+  },
+});
+
 const modernStyles = StyleSheet.create({
   page: {
     paddingTop: 32,
-    paddingBottom: 32,
+    paddingBottom: 30,
     paddingHorizontal: 38,
     fontFamily: 'Helvetica',
-    fontSize: 9.8,
-    lineHeight: 1.4,
+    fontSize: 9.6,
+    lineHeight: 1.42,
     color: '#1e293b',
     backgroundColor: '#ffffff',
   },
@@ -22,40 +179,43 @@ const modernStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: '#1e3a8a',
-    paddingBottom: 12,
-    marginBottom: 14,
+    borderLeftWidth: 4,
+    borderLeftColor: '#4f46e5',
+    paddingLeft: 14,
+    paddingVertical: 4,
+    marginBottom: 16,
   },
   headerLeft: {
     flex: 1,
-    paddingRight: 14,
+    paddingRight: 16,
   },
   name: {
-    fontSize: 21,
+    fontSize: 20,
+    lineHeight: 1.2,
     fontFamily: 'Helvetica-Bold',
     color: '#0f172a',
     letterSpacing: 0.2,
+    marginBottom: 4,
   },
   headline: {
-    fontSize: 11,
-    color: '#1d4ed8',
+    fontSize: 10.6,
+    lineHeight: 1.3,
+    color: '#4f46e5',
     fontFamily: 'Helvetica-Bold',
-    marginTop: 2,
     marginBottom: 6,
   },
   contactLine: {
-    fontSize: 8.8,
-    color: '#475569',
+    fontSize: 8.6,
     lineHeight: 1.45,
+    color: '#475569',
   },
   photoWrapper: {
     width: 68,
     height: 68,
-    borderRadius: 8,
+    borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: '#cbd5e1',
+    borderColor: '#c7d2fe',
   },
   photo: {
     width: 68,
@@ -63,69 +223,76 @@ const modernStyles = StyleSheet.create({
     objectFit: 'cover',
   },
   section: {
-    marginBottom: 11,
+    marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 10.5,
+    fontSize: 10.2,
+    lineHeight: 1.2,
     fontFamily: 'Helvetica-Bold',
-    color: '#1e3a8a',
+    color: '#3730a3',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
-    borderBottomWidth: 0.8,
-    borderBottomColor: '#cbd5e1',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e7ff',
     paddingBottom: 3,
     marginBottom: 6,
   },
   itemBlock: {
-    marginBottom: 7,
+    marginBottom: 8,
   },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
+    marginBottom: 1.5,
   },
   itemTitle: {
     fontSize: 10.2,
+    lineHeight: 1.25,
     fontFamily: 'Helvetica-Bold',
     color: '#0f172a',
   },
   itemMeta: {
-    fontSize: 9,
-    color: '#475569',
+    fontSize: 8.8,
+    lineHeight: 1.25,
+    color: '#4f46e5',
+    fontFamily: 'Helvetica-Bold',
   },
   itemSub: {
     fontSize: 9.2,
-    color: '#334155',
-    marginBottom: 2,
+    lineHeight: 1.3,
+    color: '#475569',
+    marginBottom: 3,
   },
   bulletRow: {
     flexDirection: 'row',
-    marginBottom: 2.2,
+    marginBottom: 2.3,
     paddingLeft: 4,
   },
   bulletDot: {
     width: 10,
     fontSize: 9.5,
-    color: '#1d4ed8',
+    color: '#4f46e5',
   },
   bulletText: {
     flex: 1,
-    fontSize: 9.4,
+    fontSize: 9.3,
+    lineHeight: 1.4,
     color: '#1e293b',
   },
   skillRow: {
     flexDirection: 'row',
-    marginBottom: 3,
+    marginBottom: 3.5,
     flexWrap: 'wrap',
   },
   skillCategory: {
     fontFamily: 'Helvetica-Bold',
-    fontSize: 9.4,
+    fontSize: 9.3,
     color: '#0f172a',
     marginRight: 4,
   },
   skillItems: {
-    fontSize: 9.4,
+    fontSize: 9.3,
     color: '#334155',
     flex: 1,
   },
@@ -146,31 +313,35 @@ const classicStyles = StyleSheet.create({
     textAlign: 'center',
     borderBottomWidth: 1,
     borderBottomColor: '#111827',
-    paddingBottom: 8,
+    paddingBottom: 9,
     marginBottom: 12,
   },
   name: {
     fontSize: 20,
+    lineHeight: 1.2,
     fontFamily: 'Times-Bold',
     color: '#000000',
     letterSpacing: 0.4,
+    marginBottom: 3,
   },
   headline: {
     fontSize: 10.5,
+    lineHeight: 1.3,
     fontFamily: 'Times-Italic',
     color: '#374151',
-    marginTop: 2,
+    marginBottom: 4,
   },
   contactLine: {
     fontSize: 9.2,
+    lineHeight: 1.4,
     color: '#1f2937',
-    marginTop: 4,
   },
   section: {
-    marginBottom: 10,
+    marginBottom: 11,
   },
   sectionTitle: {
     fontSize: 11,
+    lineHeight: 1.2,
     fontFamily: 'Times-Bold',
     color: '#000000',
     textTransform: 'uppercase',
@@ -181,28 +352,32 @@ const classicStyles = StyleSheet.create({
     marginBottom: 5,
   },
   itemBlock: {
-    marginBottom: 6,
+    marginBottom: 7,
   },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
+    marginBottom: 1,
   },
   itemTitle: {
     fontSize: 10.4,
+    lineHeight: 1.25,
     fontFamily: 'Times-Bold',
     color: '#000000',
   },
   itemMeta: {
     fontSize: 9.5,
+    lineHeight: 1.25,
     fontFamily: 'Times-Italic',
     color: '#374151',
   },
   itemSub: {
     fontSize: 9.8,
+    lineHeight: 1.3,
     fontFamily: 'Times-Italic',
     color: '#1f2937',
-    marginBottom: 2,
+    marginBottom: 2.5,
   },
   bulletRow: {
     flexDirection: 'row',
@@ -217,6 +392,7 @@ const classicStyles = StyleSheet.create({
   bulletText: {
     flex: 1,
     fontSize: 9.8,
+    lineHeight: 1.38,
     color: '#111827',
   },
   skillRow: {
@@ -238,18 +414,31 @@ const classicStyles = StyleSheet.create({
 });
 
 export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
+  const isExecutive = template === 'executive-slate';
   const isModern = template === 'modern-photo';
-  const s = isModern ? modernStyles : classicStyles;
+  const s = isExecutive ? executiveStyles : isModern ? modernStyles : classicStyles;
   const c = resume.contact;
 
   const contactItemsLine1 = [c.email, c.phone, c.location].filter(Boolean).join('  •  ');
   const contactItemsLine2 = [c.linkedin, c.github, c.website].filter(Boolean).join('  •  ');
 
   const canRenderPhoto =
-    isModern &&
+    (isExecutive || isModern) &&
     resume.showPhoto &&
     Boolean(resume.photoDataUrl) &&
     !resume.photoDataUrl!.startsWith('data:image/svg+xml');
+
+  const renderSectionHeading = (title: string) => {
+    if (isExecutive) {
+      return (
+        <View style={executiveStyles.sectionHeaderRow}>
+          <View style={executiveStyles.sectionAccentDot} />
+          <Text style={executiveStyles.sectionTitle}>{title}</Text>
+        </View>
+      );
+    }
+    return <Text style={s.sectionTitle}>{title}</Text>;
+  };
 
   const renderSection = (sectionId: SectionId) => {
     switch (sectionId) {
@@ -257,8 +446,14 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (!resume.summary.trim()) return null;
         return (
           <View key="summary" style={s.section}>
-            <Text style={s.sectionTitle}>Professional Summary</Text>
-            <Text style={s.bulletText}>{resume.summary.trim()}</Text>
+            {renderSectionHeading('Professional Summary')}
+            {isExecutive ? (
+              <View style={executiveStyles.summaryBox}>
+                <Text style={s.bulletText}>{resume.summary.trim()}</Text>
+              </View>
+            ) : (
+              <Text style={s.bulletText}>{resume.summary.trim()}</Text>
+            )}
           </View>
         );
 
@@ -266,7 +461,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (resume.experience.length === 0) return null;
         return (
           <View key="experience" style={s.section}>
-            <Text style={s.sectionTitle}>Work Experience</Text>
+            {renderSectionHeading('Work Experience')}
             {resume.experience.map((exp) => (
               <View key={exp.id} style={s.itemBlock}>
                 <View style={s.itemHeader}>
@@ -275,9 +470,11 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
                     {[exp.startDate, exp.endDate].filter(Boolean).join(' – ')}
                   </Text>
                 </View>
-                <Text style={s.itemSub}>
-                  {[exp.company, exp.location].filter(Boolean).join('  |  ')}
-                </Text>
+                {(exp.company || exp.location) && (
+                  <Text style={s.itemSub}>
+                    {[exp.company, exp.location].filter(Boolean).join('  |  ')}
+                  </Text>
+                )}
                 {exp.bullets
                   .filter((b) => b.trim())
                   .map((bullet, idx) => (
@@ -295,7 +492,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (resume.projects.length === 0) return null;
         return (
           <View key="projects" style={s.section}>
-            <Text style={s.sectionTitle}>Key Projects</Text>
+            {renderSectionHeading('Key Projects')}
             {resume.projects.map((proj) => (
               <View key={proj.id} style={s.itemBlock}>
                 <View style={s.itemHeader}>
@@ -320,7 +517,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (resume.skills.length === 0) return null;
         return (
           <View key="skills" style={s.section}>
-            <Text style={s.sectionTitle}>Technical Skills</Text>
+            {renderSectionHeading('Technical Skills')}
             {resume.skills.map((group) => (
               <View key={group.id} style={s.skillRow}>
                 <Text style={s.skillCategory}>{group.category}:</Text>
@@ -334,18 +531,20 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (resume.education.length === 0) return null;
         return (
           <View key="education" style={s.section}>
-            <Text style={s.sectionTitle}>Education</Text>
+            {renderSectionHeading('Education')}
             {resume.education.map((edu) => (
               <View key={edu.id} style={s.itemBlock}>
                 <View style={s.itemHeader}>
                   <Text style={s.itemTitle}>{edu.degree}</Text>
                   <Text style={s.itemMeta}>{edu.graduationDate}</Text>
                 </View>
-                <Text style={s.itemSub}>
-                  {[edu.institution, edu.location, edu.gpa ? `GPA: ${edu.gpa}` : '']
-                    .filter(Boolean)
-                    .join('  |  ')}
-                </Text>
+                {(edu.institution || edu.location || edu.gpa) && (
+                  <Text style={s.itemSub}>
+                    {[edu.institution, edu.location, edu.gpa ? `GPA: ${edu.gpa}` : '']
+                      .filter(Boolean)
+                      .join('  |  ')}
+                  </Text>
+                )}
               </View>
             ))}
           </View>
@@ -355,7 +554,7 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
         if (resume.certifications.filter((x) => x.trim()).length === 0) return null;
         return (
           <View key="certifications" style={s.section}>
-            <Text style={s.sectionTitle}>Certifications</Text>
+            {renderSectionHeading('Certifications')}
             {resume.certifications
               .filter((x) => x.trim())
               .map((cert, idx) => (
@@ -376,31 +575,62 @@ export const ResumePdfDocument: React.FC<Props> = ({ resume, template }) => {
       creator="CVForge ATS (Local-First ATS Resume Optimizer)"
     >
       <Page size="A4" style={s.page}>
-        {isModern ? (
-          <View style={modernStyles.headerRow}>
-            <View style={modernStyles.headerLeft}>
-              <Text style={modernStyles.name}>{c.fullName || 'Your Name'}</Text>
-              {c.headline ? <Text style={modernStyles.headline}>{c.headline}</Text> : null}
-              {contactItemsLine1 ? <Text style={modernStyles.contactLine}>{contactItemsLine1}</Text> : null}
-              {contactItemsLine2 ? <Text style={modernStyles.contactLine}>{contactItemsLine2}</Text> : null}
-            </View>
-            {canRenderPhoto ? (
-              <View style={modernStyles.photoWrapper}>
-                <Image src={resume.photoDataUrl!} style={modernStyles.photo} />
+        {isExecutive ? (
+          <>
+            <View style={executiveStyles.banner}>
+              <View style={executiveStyles.bannerLeft}>
+                <Text style={executiveStyles.name}>{c.fullName || 'Your Name'}</Text>
+                {c.headline ? <Text style={executiveStyles.headline}>{c.headline}</Text> : null}
+                {contactItemsLine1 ? (
+                  <Text style={executiveStyles.contactLine}>{contactItemsLine1}</Text>
+                ) : null}
+                {contactItemsLine2 ? (
+                  <Text style={executiveStyles.contactLine}>{contactItemsLine2}</Text>
+                ) : null}
               </View>
-            ) : null}
-          </View>
+              {canRenderPhoto ? (
+                <View style={executiveStyles.photoWrapper}>
+                  <Image src={resume.photoDataUrl!} style={executiveStyles.photo} />
+                </View>
+              ) : null}
+            </View>
+            <View style={executiveStyles.body}>
+              {resume.sectionOrder.map((sec) => renderSection(sec))}
+            </View>
+          </>
+        ) : isModern ? (
+          <>
+            <View style={modernStyles.headerRow}>
+              <View style={modernStyles.headerLeft}>
+                <Text style={modernStyles.name}>{c.fullName || 'Your Name'}</Text>
+                {c.headline ? <Text style={modernStyles.headline}>{c.headline}</Text> : null}
+                {contactItemsLine1 ? (
+                  <Text style={modernStyles.contactLine}>{contactItemsLine1}</Text>
+                ) : null}
+                {contactItemsLine2 ? (
+                  <Text style={modernStyles.contactLine}>{contactItemsLine2}</Text>
+                ) : null}
+              </View>
+              {canRenderPhoto ? (
+                <View style={modernStyles.photoWrapper}>
+                  <Image src={resume.photoDataUrl!} style={modernStyles.photo} />
+                </View>
+              ) : null}
+            </View>
+            {resume.sectionOrder.map((sec) => renderSection(sec))}
+          </>
         ) : (
-          <View style={classicStyles.headerCenter}>
-            <Text style={classicStyles.name}>{c.fullName || 'Your Name'}</Text>
-            {c.headline ? <Text style={classicStyles.headline}>{c.headline}</Text> : null}
-            <Text style={classicStyles.contactLine}>
-              {[contactItemsLine1, contactItemsLine2].filter(Boolean).join('  •  ')}
-            </Text>
-          </View>
+          <>
+            <View style={classicStyles.headerCenter}>
+              <Text style={classicStyles.name}>{c.fullName || 'Your Name'}</Text>
+              {c.headline ? <Text style={classicStyles.headline}>{c.headline}</Text> : null}
+              <Text style={classicStyles.contactLine}>
+                {[contactItemsLine1, contactItemsLine2].filter(Boolean).join('  •  ')}
+              </Text>
+            </View>
+            {resume.sectionOrder.map((sec) => renderSection(sec))}
+          </>
         )}
-
-        {resume.sectionOrder.map((sec) => renderSection(sec))}
       </Page>
     </Document>
   );

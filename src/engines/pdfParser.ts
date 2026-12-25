@@ -18,6 +18,14 @@ interface PdfImageObject {
   kind?: number;
 }
 
+export interface TextSpan {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  str: string;
+}
+
 function pdfImageToDataUrl(imgObj: PdfImageObject): string | null {
   if (typeof document === 'undefined') return null;
   const { width, height } = imgObj;
@@ -48,7 +56,6 @@ function pdfImageToDataUrl(imgObj: PdfImageObject): string | null {
   if (src.length === pixelCount * 4) {
     dst.set(src);
   } else if (src.length === pixelCount * 3) {
-    // RGB -> RGBA
     for (let i = 0, j = 0; i < src.length; i += 3, j += 4) {
       dst[j] = src[i];
       dst[j + 1] = src[i + 1];
@@ -56,7 +63,6 @@ function pdfImageToDataUrl(imgObj: PdfImageObject): string | null {
       dst[j + 3] = 255;
     }
   } else if (src.length === pixelCount) {
-    // Grayscale -> RGBA
     for (let i = 0, j = 0; i < src.length; i++, j += 4) {
       dst[j] = src[i];
       dst[j + 1] = src[i];
@@ -131,10 +137,134 @@ async function extractImagesFromPdfPage(
       }
     }
   } catch {
-    // Non-fatal: continue with text extraction even if image extraction fails
+    // Non-fatal: continue with text extraction
   }
 
   return images;
+}
+
+function groupSpansIntoLines(spans: TextSpan[]): string[] {
+  const yBuckets = new Map<number, TextSpan[]>();
+  for (const sp of spans) {
+    const bucket = Math.round(sp.y / 4) * 4;
+    const list = yBuckets.get(bucket) || [];
+    list.push(sp);
+    yBuckets.set(bucket, list);
+  }
+
+  return Array.from(yBuckets.entries())
+    .sort((a, b) => b[0] - a[0])
+    .map(([, items]) =>
+      items
+        .sort((a, b) => a.x - b.x)
+        .map((it) => it.str)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
+    .filter(Boolean);
+}
+
+/**
+ * Detects a 2-column resume layout (e.g., Canva sidebar + main body) by finding a vertical gutter
+ * between 24% and 55% of page width that almost no text spans cross, with substantial text on both sides.
+ */
+export function reconstructColumnAwareText(
+  spans: TextSpan[],
+  pageWidth: number
+): { rawLinearText: string; columnCleanText: string; isTwoColumn: boolean } {
+  const rawLinearText = groupSpansIntoLines(spans).join('\n');
+  if (spans.length < 10 || pageWidth <= 0) {
+    return { rawLinearText, columnCleanText: rawLinearText, isTwoColumn: false };
+  }
+
+  // Scan candidate gutter X positions from 26% to 54% of page width
+  let bestSplitX: number | null = null;
+  let bestScore = -1;
+
+  for (let ratio = 0.26; ratio <= 0.54; ratio += 0.02) {
+    const splitX = pageWidth * ratio;
+    const gutterHalf = pageWidth * 0.015;
+    let leftCount = 0;
+    let rightCount = 0;
+    let crossingCount = 0;
+
+    for (const sp of spans) {
+      const start = sp.x;
+      const end = sp.x + Math.max(sp.width, sp.str.length * 4);
+      if (end <= splitX - gutterHalf) {
+        leftCount++;
+      } else if (start >= splitX + gutterHalf) {
+        rightCount++;
+      } else {
+        // Ignore very large header name spans at top of page when checking body columns
+        if (sp.height < 18) {
+          crossingCount++;
+        }
+      }
+    }
+
+    const totalBody = leftCount + rightCount + crossingCount;
+    if (
+      totalBody > 12 &&
+      leftCount >= 6 &&
+      rightCount >= 10 &&
+      crossingCount / totalBody < 0.08
+    ) {
+      const balance = Math.min(leftCount, rightCount) - crossingCount * 3;
+      if (balance > bestScore) {
+        bestScore = balance;
+        bestSplitX = splitX;
+      }
+    }
+  }
+
+  if (bestSplitX === null) {
+    return { rawLinearText, columnCleanText: rawLinearText, isTwoColumn: false };
+  }
+
+  // Separate top full-width header (if any large title crosses the split) from left & right columns
+  const topBanner: TextSpan[] = [];
+  const leftCol: TextSpan[] = [];
+  const rightCol: TextSpan[] = [];
+
+  const maxY = Math.max(...spans.map((s) => s.y));
+  for (const sp of spans) {
+    const end = sp.x + Math.max(sp.width, sp.str.length * 4);
+    const crossesSplit = sp.x < bestSplitX && end > bestSplitX;
+    if (crossesSplit && sp.y > maxY - 120) {
+      topBanner.push(sp);
+    } else if (sp.x + sp.width * 0.3 < bestSplitX) {
+      leftCol.push(sp);
+    } else {
+      rightCol.push(sp);
+    }
+  }
+
+  // Put top banner first, then whichever column has the candidate's name/main content first
+  const parts: string[] = [];
+  if (topBanner.length > 0) parts.push(groupSpansIntoLines(topBanner).join('\n'));
+
+  const leftLines = groupSpansIntoLines(leftCol);
+  const rightLines = groupSpansIntoLines(rightCol);
+
+  // Usually the wider main column (right) has the Name at the top; check if right has larger font at top
+  const leftMaxFont = Math.max(0, ...leftCol.map((s) => s.height));
+  const rightMaxFont = Math.max(0, ...rightCol.map((s) => s.height));
+
+  if (rightMaxFont > leftMaxFont + 2) {
+    parts.push(rightLines.join('\n'));
+    parts.push(leftLines.join('\n'));
+  } else {
+    parts.push(leftLines.join('\n'));
+    parts.push(rightLines.join('\n'));
+  }
+
+  return {
+    rawLinearText,
+    columnCleanText: parts.filter(Boolean).join('\n\n'),
+    isTwoColumn: true,
+  };
 }
 
 export async function parsePdfFile(file: File): Promise<ParsedDocument> {
@@ -142,84 +272,55 @@ export async function parsePdfFile(file: File): Promise<ParsedDocument> {
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
   const pdf = await loadingTask.promise;
 
-  const pageTexts: string[] = [];
+  const rawPageTexts: string[] = [];
+  const cleanPageTexts: string[] = [];
   const allImages: ExtractedImage[] = [];
-  let multiColumnLines = 0;
-  let totalLines = 0;
+  let hasMultiColumnRisk = false;
 
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
     const page = await pdf.getPage(pageNum);
     const viewport = page.getViewport({ scale: 1 });
     const textContent = await page.getTextContent();
 
-    // Group items by approximate Y line to detect multi-column layout risk
-    const yBuckets = new Map<number, { x: number; text: string }[]>();
-    const rawTokens: string[] = [];
-
+    const spans: TextSpan[] = [];
     for (const item of textContent.items) {
       if (!('str' in item)) continue;
-      const str = item.str;
-      if (!str.trim()) continue;
-      const x = item.transform[4];
-      const y = Math.round(item.transform[5] / 4) * 4;
-      const list = yBuckets.get(y) || [];
-      list.push({ x, text: str });
-      yBuckets.set(y, list);
-      rawTokens.push(str + (item.hasEOL ? '\n' : ' '));
+      const str = item.str.trim();
+      if (!str) continue;
+      spans.push({
+        x: item.transform[4],
+        y: item.transform[5],
+        width: item.width || str.length * 5,
+        height: Math.abs(item.transform[0]) || item.height || 10,
+        str,
+      });
     }
 
-    // Detect lines that have text in both left third and right half with a large horizontal gap
-    const midX = viewport.width * 0.45;
-    for (const [, lineItems] of yBuckets) {
-      totalLines++;
-      const sorted = [...lineItems].sort((a, b) => a.x - b.x);
-      const hasLeft = sorted.some((it) => it.x < viewport.width * 0.35);
-      const hasRight = sorted.some((it) => it.x > midX);
-      if (hasLeft && hasRight && sorted.length >= 3) {
-        // Ignore typical single-line "Role ... Date" header where right side is short
-        const rightText = sorted
-          .filter((it) => it.x > midX)
-          .map((it) => it.text)
-          .join(' ');
-        if (rightText.length > 26) {
-          multiColumnLines++;
-        }
-      }
-    }
+    const { rawLinearText, columnCleanText, isTwoColumn } = reconstructColumnAwareText(
+      spans,
+      viewport.width
+    );
 
-    // Reconstruct reading order by Y descending, X ascending
-    const orderedLines = Array.from(yBuckets.entries())
-      .sort((a, b) => b[0] - a[0])
-      .map(([, items]) =>
-        items
-          .sort((a, b) => a.x - b.x)
-          .map((it) => it.text)
-          .join(' ')
-          .replace(/\s+/g, ' ')
-          .trim()
-      )
-      .filter(Boolean);
+    if (isTwoColumn) hasMultiColumnRisk = true;
+    rawPageTexts.push(rawLinearText);
+    cleanPageTexts.push(columnCleanText);
 
-    pageTexts.push(orderedLines.join('\n'));
-
-    // Extract embedded images from page 1 (and page 2 if none yet)
     if (pageNum <= 2 && allImages.length < 4) {
       const pageImages = await extractImagesFromPdfPage(page, pageNum);
       allImages.push(...pageImages);
     }
   }
 
-  // Sort extracted images by headshot likelihood (closest to portrait/square 0.85 ratio)
   const extractedImages = allImages.sort((a, b) => {
     const scoreA = Math.abs(a.width / a.height - 0.85);
     const scoreB = Math.abs(b.width / b.height - 0.85);
     return scoreA - scoreB;
   });
 
-  const rawText = pageTexts.join('\n\n').trim();
-  const hasMultiColumnRisk = totalLines > 5 && multiColumnLines / totalLines > 0.18;
+  const rawText = rawPageTexts.join('\n\n').trim();
+  const structuredSourceText = cleanPageTexts.join('\n\n').trim();
   const primaryPhoto = extractedImages[0]?.dataUrl ?? null;
-  const resume = structureRawResumeText(rawText, primaryPhoto);
+  const resume = structureRawResumeText(structuredSourceText, primaryPhoto);
 
   return {
     fileName: file.name,
