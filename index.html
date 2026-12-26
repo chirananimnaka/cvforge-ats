@@ -6,27 +6,32 @@
     <title>CVForge ATS — Free Local-First, Privacy-First ATS Resume Optimizer</title>
     <meta
       name="description"
-      content="Free, open-source ATS Resume Optimizer that runs 100% locally in your browser. Zero API keys, 100% privacy, automatic CV photo extraction, ATS X-Ray view, local AI keyword matching (Transformers.js), and real text-selectable PDF export."
+      content="Free, open-source ATS Resume Optimizer that runs 100% locally in your browser. Zero API keys, 100% privacy, automatic CV photo extraction, ATS X-Ray view, local AI keyword matching (Transformers.js), and real text-selectable vector PDF export."
     />
     <meta
       name="keywords"
-      content="ATS resume optimizer, free ATS resume checker, local-first resume builder, privacy-first CV builder, ATS friendly PDF resume, Canva CV ATS fix, open source resume builder, Transformers.js resume matcher, react pdf resume"
+      content="ATS resume optimizer, free ATS resume checker, local-first resume builder, privacy-first CV builder, ATS friendly PDF resume, Canva CV ATS fix, open source resume builder, Transformers.js resume matcher, react pdf resume, no sign up ATS checker"
     />
     <meta name="author" content="Chirana Nimnaka" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0f172a" />
     <link rel="canonical" href="https://chirananimnaka.github.io/cvforge-ats/" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="./llms.txt" />
 
     <!-- Open Graph / LinkedIn / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CVForge ATS" />
     <meta property="og:url" content="https://chirananimnaka.github.io/cvforge-ats/" />
     <meta property="og:title" content="CVForge ATS — Local-First, Privacy-First ATS Resume Optimizer" />
     <meta
       property="og:description"
       content="Turn your old PDF/DOCX CV into an interview-winning, ATS-safe PDF 100% inside your browser. Zero API keys, zero tracking, local AI matching."
     />
-    <meta property="og:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.svg" />
+    <meta property="og:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CVForge ATS — Local-First, Privacy-First ATS Resume Optimizer" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,30 +41,134 @@
       name="twitter:description"
       content="100% free & browser-only ATS CV optimizer with auto photo extraction, ATS X-Ray, local MiniLM AI scoring, and vector PDF export."
     />
-    <meta name="twitter:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.svg" />
+    <meta name="twitter:image" content="https://chirananimnaka.github.io/cvforge-ats/og-preview.png" />
 
-    <!-- Structured Data (JSON-LD) for Google Rich Results -->
+    <!-- SEO + AEO + E-E-A-T Structured Data (SoftwareApplication, HowTo, FAQPage, Person) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "CVForge ATS",
-        "url": "https://chirananimnaka.github.io/cvforge-ats/",
-        "description": "Local-First, Privacy-First ATS Resume Optimizer running 100% inside the browser with zero API keys.",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Any",
-        "isAccessibleForFree": true,
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "featureList": [
-          "PDF and DOCX Resume Parsing with Automatic Profile Photo Extraction",
-          "Side-by-Side ATS X-Ray Text Inspection",
-          "Local In-Browser Semantic AI Matching via Transformers.js",
-          "Drag-and-Drop Resume Section Editor and STAR/XYZ Bullet Booster",
-          "Real Text-Selectable Vector PDF Export with 3 Templates"
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "CVForge ATS",
+            "url": "https://chirananimnaka.github.io/cvforge-ats/",
+            "description": "Local-First, Privacy-First ATS Resume Optimizer running 100% inside the browser with zero API keys, automatic CV photo extraction, local Transformers.js semantic matching, and real text-selectable vector PDF export.",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Any (Web Browser — Desktop & Mobile)",
+            "softwareVersion": "1.0.0",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/chirananimnaka/cvforge-ats",
+            "screenshot": "https://chirananimnaka.github.io/cvforge-ats/og-preview.png",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Chirana Nimnaka",
+              "url": "https://github.com/chirananimnaka",
+              "sameAs": [
+                "https://github.com/chirananimnaka"
+              ]
+            },
+            "featureList": [
+              "PDF and DOCX Resume Parsing with Automatic Profile Photo Extraction",
+              "2-Column Canva PDF Layout Auto-Repair",
+              "Side-by-Side ATS X-Ray Text Inspection",
+              "Local In-Browser Semantic AI Matching via Transformers.js (MiniLM-L6-v2)",
+              "Hard Skills vs Soft Skills Gap Analysis and Before vs After ATS Score",
+              "Drag-and-Drop Resume Section Editor and STAR/XYZ Bullet Booster",
+              "Optional Local Ollama LLM Integration",
+              "Real Text-Selectable Vector PDF Export across 3 Templates"
+            ]
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Optimize Your CV for ATS Locally Without Uploading Personal Data",
+            "description": "Convert any old PDF or DOCX CV into an ATS-friendly, text-selectable vector PDF in 4 steps completely inside your browser.",
+            "totalTime": "PT2M",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Upload Your Existing PDF or DOCX CV",
+                "text": "Drop your existing resume into CVForge ATS. The app parses your text and profile photo locally in your browser and shows an ATS X-Ray view."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Paste the Target Job Description",
+                "text": "Paste any LinkedIn or job board description to run local in-browser AI matching (Transformers.js) and see missing Hard Skills, Soft Skills, and Before vs. After ATS scores."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Rearrange Sections and Boost Weak Bullets",
+                "text": "Drag and drop resume sections into priority order and click Boost to upgrade weak bullet points into quantified STAR/XYZ achievements."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 4,
+                "name": "Export a Real Text-Selectable Vector PDF",
+                "text": "Choose from Executive Slate, Modern Indigo, or Harvard Classic templates and download a genuine vector PDF that ATS parsers read with 100% accuracy."
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is CVForge ATS really free and 100% private?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. CVForge ATS is 100% free, open source under the MIT License, requires zero API keys or sign-ups, and runs entirely inside your browser. Your phone number, email, photo, and resume data never leave your device."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why do Canva and multi-column resumes fail ATS screening?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Many Applicant Tracking Systems read PDFs line-by-line across the full page width, scrambling sidebar skills and main-column work experience together. CVForge ATS detects 2-column layouts, shows the raw bot reading order in ATS X-Ray view, and repairs your resume into a clean single-column linear structure."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does CVForge ATS run AI job matching without API keys?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CVForge ATS runs the lightweight Xenova/all-MiniLM-L6-v2 neural embedding model directly inside a browser Web Worker using Transformers.js, alongside an instant local TF-IDF and rule-based ATS audit engine."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does CVForge ATS export real text-selectable PDFs instead of image screenshots?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Unlike web resume builders that rely on html2canvas screenshots (which ATS bots cannot read), CVForge ATS generates genuine vector, text-selectable PDF documents using @react-pdf/renderer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can CVForge ATS keep the profile photo from my old CV?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. CVForge ATS automatically extracts embedded portrait photos from uploaded PDF and DOCX resumes and places them into the Executive Slate or Modern Indigo header, with a one-click toggle to hide the photo for strict photo-free ATS portals."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can developers contribute to CVForge ATS?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Fork the GitHub repository at https://github.com/chirananimnaka/cvforge-ats, run npm install and npm run dev locally with zero configuration, add your feature or template, and open a Pull Request."
+                }
+              }
+            ]
+          }
         ]
       }
     </script>

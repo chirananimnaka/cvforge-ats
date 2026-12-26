@@ -1,0 +1,32 @@
+# CVForge ATS
+
+> Local-First, Privacy-First ATS Resume Optimizer — 100% free, open-source, zero API keys, running entirely inside the user's web browser.
+
+## Live Application & Source
+- Live Web App (Desktop & Mobile): https://chirananimnaka.github.io/cvforge-ats/
+- GitHub Repository (MIT License): https://github.com/chirananimnaka/cvforge-ats
+- Author: Chirana Nimnaka (https://github.com/chirananimnaka)
+
+## What CVForge ATS Solves
+1. **Fixes Broken Canva / Multi-Column Resumes:** Detects 2-column PDF layouts, shows the scrambled raw plain text ATS bots see in an **ATS X-Ray View**, and automatically restructures the resume into a clean single-column linear order.
+2. **100% Privacy & Zero API Keys:** Unlike paid SaaS resume scanners that upload phone numbers, addresses, and career history to third-party servers, CVForge ATS processes PDFs (`pdfjs-dist`), DOCX files (`mammoth` + `jszip`), semantic AI embeddings (`@huggingface/transformers`), and PDF exports (`@react-pdf/renderer`) entirely client-side in the browser.
+3. **Automatic Profile Photo Extraction:** Extracts embedded headshots from uploaded PDF or DOCX resumes and places them cleanly into recruiter-ready templates (with a 1-click toggle for strict photo-free ATS portals).
+4. **Local In-Browser Semantic AI Matching:** Uses `Xenova/all-MiniLM-L6-v2` inside a Web Worker (with instant local TF-IDF fallback) to score resume-to-job-description alignment, highlight missing Hard Skills vs. Soft Skills, and compare Original vs. Optimized ATS Scores in real time.
+5. **STAR/XYZ Bullet Booster + Optional Local Ollama:** Upgrades passive bullets ("Responsible for...", "Helped...") with strong action verbs and measurable impact metrics offline, with an optional connector to local Ollama (`http://localhost:11434`).
+6. **Genuine Text-Selectable Vector PDF Export:** Generates real ATS-readable vector PDFs via `@react-pdf/renderer` (never image/screenshot PDFs from `html2canvas`) across 3 templates: Executive Slate, Modern Indigo, and Harvard Classic.
+
+## Key Technical Stack
+- React 19, TypeScript, Vite, Tailwind CSS v4 (Light & Dark Mode)
+- `pdfjs-dist`, `mammoth`, `jszip`
+- `@huggingface/transformers` (`Xenova/all-MiniLM-L6-v2` Web Worker)
+- `@dnd-kit/core`, `@dnd-kit/sortable`
+- `@react-pdf/renderer`
+- Browser `IndexedDB` + JSON Export/Import
+
+## How to Run Locally
+```bash
+git clone https://github.com/chirananimnaka/cvforge-ats.git
+cd cvforge-ats
+npm install
+npm run dev
+```

@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# AI / Answer Engine Discovery
+# See https://chirananimnaka.github.io/cvforge-ats/llms.txt
+
 Sitemap: https://chirananimnaka.github.io/cvforge-ats/sitemap.xml

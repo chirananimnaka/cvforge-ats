@@ -4,6 +4,7 @@ import { UploadSection } from './components/UploadSection';
 import { JobMatchPanel } from './components/JobMatchPanel';
 import { ResumeEditor } from './components/ResumeEditor';
 import { PdfPreviewExport } from './components/PdfPreviewExport';
+import { AeoFaqSection } from './components/AeoFaqSection';
 import { parsePdfFile } from './engines/pdfParser';
 import { parseDocxFile } from './engines/docxParser';
 import { evaluateResumeAts } from './engines/atsScorer';
@@ -344,6 +345,8 @@ export function App() {
             </div>
           </>
         )}
+
+        <AeoFaqSection />
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10 transition-colors duration-300">
