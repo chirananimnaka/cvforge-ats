@@ -14,6 +14,11 @@ import {
   hasQuantifiedMetric,
 } from '../src/engines/atsScorer';
 import { boostBulletLocally } from '../src/engines/bulletBooster';
+import {
+  normalizeLinkedInUrl,
+  analyzeLinkedInDiff,
+  mergeLinkedInIntoResume,
+} from '../src/engines/linkedinMerger';
 import { extractImagesFromDocxBuffer } from '../src/engines/docxParser';
 import { reconstructColumnAwareText, type TextSpan } from '../src/engines/pdfParser';
 import { createSampleParsedDocument, SAMPLE_JOB_DESCRIPTION } from '../src/data/sampleCv';
@@ -270,5 +275,61 @@ describe('Single-Page App UI Integration', () => {
     expect(screen.getByText(/Optimized CV Score/i)).toBeInTheDocument();
     expect(screen.getByText(/Download ATS-Safe PDF/i)).toBeInTheDocument();
     expect(screen.getByText(/Profile Photo Auto-Placed in CV Header/i)).toBeInTheDocument();
+  });
+});
+
+describe('Optional LinkedIn Enrichment & Conflict Merger', () => {
+  it('normalizes LinkedIn URLs, detects missing certifications/skills/roles & headline conflicts, and merges cleanly', () => {
+    expect(normalizeLinkedInUrl('https://www.linkedin.com/in/chirananimnaka/')).toBe(
+      'linkedin.com/in/chirananimnaka'
+    );
+    expect(normalizeLinkedInUrl('not-a-linkedin-url')).toBeNull();
+
+    const sample = createSampleParsedDocument().resume;
+    const linkedinExport = `Alex Perera
+Senior React & TypeScript Engineer
+Colombo, Sri Lanka
+
+Top Skills
+TypeScript, Tailwind CSS, Docker, Active Listening
+
+Work Experience
+Frontend Architect | CloudNova | Jan 2024 - Present
+- Architected micro-frontend platform serving 100k+ users.
+
+Licenses & certifications
+AWS Certified Developer – Associate
+Issued by Amazon Web Services
+Credential ID AWS-998877`;
+
+    const diff = analyzeLinkedInDiff(
+      sample,
+      linkedinExport,
+      'https://www.linkedin.com/in/alexperera-pro/'
+    );
+
+    expect(diff.normalizedUrl).toBe('linkedin.com/in/alexperera-pro');
+    expect(diff.newExperience.length).toBe(1);
+    expect(diff.newCertifications.length).toBe(1);
+    expect(diff.newCertifications[0]).toContain('AWS Certified Developer');
+    expect(diff.newSkills).toContain('TypeScript');
+    expect(diff.newSkills).toContain('Active Listening');
+    expect(diff.conflicts.some((c) => c.field === 'headline')).toBe(true);
+
+    const merged = mergeLinkedInIntoResume(sample, diff, {
+      useLinkedinHeadline: true,
+      useLinkedinLocation: false,
+      useLinkedinSummary: false,
+      addExperience: true,
+      addEducation: true,
+      addCertifications: true,
+      addSkills: true,
+    });
+
+    expect(merged.contact.headline).toBe('Senior React & TypeScript Engineer');
+    expect(merged.contact.linkedin).toBe('linkedin.com/in/alexperera-pro');
+    expect(merged.experience.length).toBe(sample.experience.length + 1);
+    expect(merged.certifications.length).toBe(1);
+    expect(merged.skills.flatMap((g) => g.items)).toContain('TypeScript');
   });
 });

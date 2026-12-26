@@ -9,6 +9,7 @@ import { parsePdfFile } from './engines/pdfParser';
 import { parseDocxFile } from './engines/docxParser';
 import { evaluateResumeAts } from './engines/atsScorer';
 import { resumeToPlainText } from './engines/resumeStructurer';
+import { normalizeLinkedInUrl } from './engines/linkedinMerger';
 import {
   deleteResumeVersion,
   listResumeVersions,
@@ -37,6 +38,7 @@ export function App() {
   const [theme, setTheme] = React.useState<'light' | 'dark'>(getInitialTheme);
   const [parsedDoc, setParsedDoc] = React.useState<ParsedDocument | null>(null);
   const [resume, setResume] = React.useState<ResumeData | null>(null);
+  const [linkedinUrl, setLinkedinUrl] = React.useState<string>('');
   const [jobDescription, setJobDescription] = React.useState<string>('');
   const [template, setTemplate] = React.useState<PdfTemplateId>('executive-slate');
   const [isParsing, setIsParsing] = React.useState(false);
@@ -168,9 +170,18 @@ export function App() {
         throw new Error('Please upload a PDF (.pdf) or Word (.docx) file.');
       }
 
+      const normalizedLi = normalizeLinkedInUrl(linkedinUrl);
+      const enrichedResume =
+        normalizedLi && !doc.resume.contact.linkedin
+          ? { ...doc.resume, contact: { ...doc.resume.contact, linkedin: normalizedLi } }
+          : doc.resume;
+
       setParsedDoc(doc);
-      setResume(doc.resume);
-      if (doc.resume.photoDataUrl) {
+      setResume(enrichedResume);
+      if (enrichedResume.contact.linkedin && !linkedinUrl) {
+        setLinkedinUrl(`https://${enrichedResume.contact.linkedin}`);
+      }
+      if (enrichedResume.photoDataUrl) {
         setTemplate('executive-slate');
       }
     } catch (err) {
@@ -292,6 +303,15 @@ export function App() {
           resume={resume}
           isParsing={isParsing}
           parseError={parseError}
+          linkedinUrl={linkedinUrl}
+          onLinkedinUrlChange={(url) => {
+            setLinkedinUrl(url);
+            const norm = normalizeLinkedInUrl(url);
+            if (norm && resume && !resume.contact.linkedin) {
+              setResume({ ...resume, contact: { ...resume.contact, linkedin: norm } });
+            }
+          }}
+          onApplyLinkedinMerge={(merged) => setResume(merged)}
           onFileSelected={handleFileSelected}
           onLoadSample={handleLoadSample}
           onSelectPhoto={(dataUrl) => {

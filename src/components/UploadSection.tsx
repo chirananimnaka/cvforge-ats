@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 import type { ExtractedImage, ParsedDocument, ResumeData } from '../types/resume';
 import { resumeToPlainText } from '../engines/resumeStructurer';
+import { LinkedInEnrichPanel } from './LinkedInEnrichPanel';
 
 interface UploadSectionProps {
   parsedDoc: ParsedDocument | null;
   resume: ResumeData | null;
   isParsing: boolean;
   parseError: string | null;
+  linkedinUrl: string;
+  onLinkedinUrlChange: (url: string) => void;
+  onApplyLinkedinMerge: (merged: ResumeData) => void;
   onFileSelected: (file: File) => void;
   onLoadSample: () => void;
   onSelectPhoto: (dataUrl: string | null) => void;
@@ -33,6 +37,9 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
   resume,
   isParsing,
   parseError,
+  linkedinUrl,
+  onLinkedinUrlChange,
+  onApplyLinkedinMerge,
   onFileSelected,
   onLoadSample,
   onSelectPhoto,
@@ -225,6 +232,15 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               <span>{parseError}</span>
             </div>
           )}
+
+          <div className="mt-4">
+            <LinkedInEnrichPanel
+              linkedinUrl={linkedinUrl}
+              onLinkedinUrlChange={onLinkedinUrlChange}
+              resume={resume}
+              onApplyMerge={onApplyLinkedinMerge}
+            />
+          </div>
         </div>
       )}
 
@@ -342,6 +358,14 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               )}
             </div>
           </div>
+
+          {/* Optional LinkedIn Enrichment & Conflict Resolver */}
+          <LinkedInEnrichPanel
+            linkedinUrl={linkedinUrl}
+            onLinkedinUrlChange={onLinkedinUrlChange}
+            resume={resume}
+            onApplyMerge={onApplyLinkedinMerge}
+          />
 
           {/* ATS X-Ray Side-by-Side View */}
           {showXray && (
